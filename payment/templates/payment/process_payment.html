@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+{% include 'header.html' %}
+
+<div class="payment-container">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card shadow-lg border-0 rounded-3">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h3 class="mb-0">پرداخت آنلاین</h3>
+                    </div>
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="bi bi-credit-card display-1 text-primary"></i>
+                        </div>
+                        
+                        <div class="order-info mb-4 p-3 bg-light rounded">
+                            <h5 class="text-center mb-3">اطلاعات سفارش</h5>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>شماره سفارش:</span>
+                                <strong>#{{ order.id }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>مبلغ قابل پرداخت:</span>
+                                <strong class="text-primary">{{ order.total_amount|intcomma }} تومان</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>تاریخ:</span>
+                                <span>{{ order.created_at|date:"Y/m/d - H:i" }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="payment-methods mb-4">
+                            <h6 class="mb-3">لطفاً درگاه پرداخت را انتخاب کنید:</h6>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="payment_gateway" id="gateway1" value="zarinpal" checked>
+                                <label class="form-check-label" for="gateway1">
+                                    <i class="bi bi-credit-card me-2"></i> درگاه زرین پال
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="payment_gateway" id="gateway2" value="parsian">
+                                <label class="form-check-label" for="gateway2">
+                                    <i class="bi bi-credit-card me-2"></i> درگاه پارسیان
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_gateway" id="gateway3" value="saman">
+                                <label class="form-check-label" for="gateway3">
+                                    <i class="bi bi-credit-card me-2"></i> درگاه سامان
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary btn-lg" onclick="processPayment()">
+                                <i class="bi bi-lock-fill me-2"></i> اتصال به درگاه پرداخت
+                            </button>
+                            <a href="{% url 'payment:checkout' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-right me-2"></i> بازگشت به صفحه قبل
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .payment-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        min-height: 100vh;
+        font-family: 'Vazirmatn', sans-serif;
+    }
+    
+    .card {
+        border: none;
+        border-radius: 15px;
+    }
+    
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+</style>
+
+<script>
+   function processPayment() {
+    // نمایش لودینگ
+    const loadingOverlay = document.createElement('div');
+    loadingOverlay.style.position = 'fixed';
+    loadingOverlay.style.top = '0';
+    loadingOverlay.style.left = '0';
+    loadingOverlay.style.right = '0';
+    loadingOverlay.style.bottom = '0';
+    loadingOverlay.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+    loadingOverlay.style.display = 'flex';
+    loadingOverlay.style.justifyContent = 'center';
+    loadingOverlay.style.alignItems = 'center';
+    loadingOverlay.style.zIndex = '9999';
+    
+    const spinner = document.createElement('div');
+    spinner.style.width = '50px';
+    spinner.style.height = '50px';
+    spinner.style.border = '5px solid #f3f3f3';
+    spinner.style.borderTop = '5px solid #4e54c8';
+    spinner.style.borderRadius = '50%';
+    spinner.style.animation = 'spin 1s linear infinite';
+    
+    loadingOverlay.appendChild(spinner);
+    document.body.appendChild(loadingOverlay);
+    
+    // هدایت به درگاه پرداخت شبیه‌سازی شده
+    setTimeout(() => {
+        document.body.removeChild(loadingOverlay);
+        window.location.href = "{% url 'payment:simulated_gateway' order.id %}";
+    }, 2000);
+}
+    
+    
+    // اضافه کردن استایل برای اسپینر
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+{% endblock %}

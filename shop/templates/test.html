@@ -1,0 +1,925 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+{% include 'header.html' %}
+
+<style>
+:root {
+    --primary: #4e54c8;
+    --secondary: #ff6b6b;
+    --accent: #8f94fb;
+    --light: #f8f9fa;
+    --dark: #2d2d2d;
+    --success: #28a745;
+    --warning: #ffc107;
+    --info: #17a2b8;
+    --transition: all 0.3s ease;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --radius: 12px;
+}
+
+/* استایل کلی صفحه */
+body {
+    overflow-x: hidden;
+    font-family: 'Vazir', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    direction: rtl;
+    background-color: #f8f9fa;
+}
+
+/* استایل هیرو اسلایدر */
+.hero-slider {
+    position: relative;
+    height: 500px;
+    overflow: hidden;
+    margin-bottom: 40px;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+}
+
+.hero-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1s ease;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+}
+
+.hero-slide.active {
+    opacity: 1;
+}
+
+.hero-slide::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, rgba(78, 84, 200, 0.7), rgba(143, 148, 251, 0.7));
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    padding: 0 20px;
+}
+
+.hero-content h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hero-content p {
+    font-size: 1.25rem;
+    margin-bottom: 30px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.hero-content .btn {
+    background: var(--secondary);
+    border: none;
+    padding: 12px 30px;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.hero-content .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+}
+
+.slider-controls {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+}
+
+.slider-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.slider-dot.active {
+    background: white;
+    transform: scale(1.2);
+}
+
+/* استایل نوار جستجو */
+.search-container {
+    position: relative;
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 0 20px;
+    z-index: 1000;
+}
+
+.search-box {
+    position: relative;
+    background: white;
+    border-radius: 50px;
+    padding: 5px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    transition: var(--transition);
+    border: 2px solid transparent;
+}
+
+.search-box:focus-within {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    border-color: var(--accent);
+}
+
+.search-input {
+    width: 100%;
+    padding: 15px 60px 15px 20px;
+    border: none;
+    background: transparent;
+    font-size: 1.1rem;
+    color: var(--dark);
+    outline: none;
+    border-radius: 50px;
+}
+
+.search-input::placeholder {
+    color: #95a5a6;
+    font-weight: 500;
+}
+
+.search-btn {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    transform: translateY(-50%);
+    background: var(--accent);
+    border: none;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-btn:hover {
+    background: var(--primary);
+    transform: translateY(-50%) scale(1.05);
+}
+
+/* استایل منوی کشویی جستجو */
+.search-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 15px;
+    margin-top: 10px;
+    padding: 15px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: var(--transition);
+    z-index: 1100;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.search-box:focus-within .search-suggestions {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.suggestion-item {
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+}
+
+.suggestion-item:hover {
+    background: var(--light);
+}
+
+.suggestion-item i {
+    margin-left: 10px;
+    color: var(--accent);
+}
+
+.search-category {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 10px;
+    padding: 5px 15px;
+    border-bottom: 1px solid #eee;
+}
+
+/* دسته‌بندی محصولات */
+.category-filter {
+    padding: 60px 0 30px;
+    position: relative;
+    z-index: 100;
+}
+
+.category-filter h4 {
+    position: relative;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+    font-weight: 700;
+    color: var(--dark);
+    text-align: center;
+}
+
+.category-filter h4::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 50%;
+    transform: translateX(50%);
+    width: 80px;
+    height: 4px;
+    background: var(--secondary);
+    border-radius: 2px;
+}
+
+.category-filter .hover-shadow {
+    transition: var(--transition);
+    border-radius: var(--radius);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 15px;
+    background: white;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.category-filter .hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+    border-color: var(--accent) !important;
+}
+
+.category-filter i {
+    transition: var(--transition);
+    font-size: 2.5rem;
+    color: var(--primary);
+    margin-bottom: 15px;
+}
+
+.category-filter .hover-shadow:hover i {
+    transform: scale(1.1);
+    color: var(--accent);
+}
+
+.category-filter h6 {
+    margin-top: 15px;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+/* محصولات */
+.product-card {
+    transition: var(--transition);
+    margin-bottom: 30px;
+}
+
+.product-card:hover {
+    transform: translateY(-10px);
+}
+
+.product-card .card {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: none;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    transition: var(--transition);
+    background: white;
+}
+
+.product-card:hover .card {
+    box-shadow: var(--shadow);
+}
+
+.product-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    z-index: 2;
+}
+
+.sale-badge {
+    background: var(--secondary);
+    color: white;
+}
+
+.new-badge {
+    background: var(--success);
+    color: white;
+}
+
+.card-img-top {
+    height: 220px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.product-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.card-body h5 {
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 10px;
+    min-height: 48px;
+}
+
+.rating-stars {
+    color: var(--warning);
+    margin-bottom: 15px;
+}
+
+.price-container {
+    margin: 15px 0;
+}
+
+.original-price {
+    color: #95a5a6;
+    font-size: 0.9rem;
+}
+
+.sale-price {
+    color: var(--secondary);
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.card-footer {
+    background: transparent !important;
+    padding: 0 1.5rem 1.5rem !important;
+}
+
+.card-footer .btn {
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-outline-dark {
+    border: 2px solid;
+}
+
+.btn-outline-dark:hover {
+    background: var(--dark);
+    border-color: var(--dark);
+    color: white;
+}
+
+.btn-primary {
+    background: var(--primary);
+    border: 2px solid var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+section.py-5 {
+    padding: 80px 0 !important;
+}
+
+.d-flex.justify-content-between.align-items-center {
+    margin-bottom: 40px;
+}
+
+.d-flex.justify-content-between.align-items-center h2 {
+    position: relative;
+    padding-bottom: 15px;
+    font-weight: 800;
+    color: var(--dark);
+}
+
+.d-flex.justify-content-between.align-items-center h2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 80px;
+    height: 4px;
+    background: var(--secondary);
+    border-radius: 2px;
+}
+
+.btn-outline-primary {
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    border-radius: 50px;
+    padding: 10px 25px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-outline-primary:hover {
+    background: var(--accent);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(143, 148, 251, 0.3);
+}
+
+/* ویژگی‌ها */
+.features-section {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.feature-box {
+    text-align: center;
+    padding: 30px 20px;
+    border-radius: var(--radius);
+    transition: var(--transition);
+    background: white;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    height: 100%;
+}
+
+.feature-box:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    background: var(--light);
+    border-radius: 50%;
+    color: var(--primary);
+    font-size: 2rem;
+    transition: var(--transition);
+}
+
+.feature-box:hover .feature-icon {
+    background: var(--primary);
+    color: white;
+}
+
+.feature-box h5 {
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: var(--dark);
+}
+
+.feature-box p {
+    color: #7f8c8d;
+    margin-bottom: 0;
+}
+
+/* رسپانسیو */
+@media (max-width: 768px) {
+    .hero-slider {
+        height: 400px;
+    }
+    
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+    
+    .hero-content p {
+        font-size: 1rem;
+    }
+    
+    .category-filter .col-6 {
+        margin-bottom: 15px;
+    }
+    
+    .d-flex.justify-content-between.align-items-center {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .d-flex.justify-content-between.align-items-center h2 {
+        margin-bottom: 20px;
+    }
+    
+    .d-flex.justify-content-between.align-items-center h2::after {
+        right: 50%;
+        transform: translateX(50%);
+    }
+    
+    .search-container {
+        margin: 20px auto;
+    }
+    
+    .search-input {
+        padding: 12px 50px 12px 15px;
+        font-size: 1rem;
+    }
+    
+    .search-btn {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* انیمیشن‌ها */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+.search-box:focus-within {
+    animation: pulse 2s infinite;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animated {
+    animation: fadeIn 0.6s ease forwards;
+}
+</style>
+
+<body>
+        
+<!-- هیرو اسلایدر -->
+<div class="hero-slider">
+    <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1556911220-e15b29be8c8f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80');">
+        <div class="hero-content">
+            <h1>بهترین لوازم خانگی را از ما بخواهید</h1>
+            <p>کیفیت برتر، قیمت مناسب و گارانتی معتبر</p>
+            <a class="btn btn-lg" href="#products">مشاهده محصولات</a>
+        </div>
+    </div>
+    <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80');">
+        <div class="hero-content">
+            <h1>تخفیف‌های ویژه فصل</h1>
+            <p>تا 40% تخفیف روی محصولات منتخب آشپزخانه</p>
+            <a class="btn btn-lg" href="#products">مشاهده تخفیف‌ها</a>
+        </div>
+    </div>
+    <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80');">
+        <div class="hero-content">
+            <h1>لوازم خانگی مدرن</h1>
+            <p>جدیدترین مدل‌های لوازم برقی خانه با تکنولوژی روز</p>
+            <a class="btn btn-lg" href="#products">مشاهده جدیدها</a>
+        </div>
+    </div>
+    <div class="slider-controls">
+        <div class="slider-dot active"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+    </div>
+</div>
+
+<!-- نوار جستجوی پیشرفته -->
+<div class="search-container">
+    <div class="search-box">
+        <input type="text" class="search-input" placeholder="چه محصولی نیاز دارید؟">
+        <button class="search-btn">
+            <i class="fas fa-search"></i>
+        </button>
+        
+        <!-- پیشنهادات جستجو -->
+        <div class="search-suggestions">
+            <div class="search-category">دسته‌بندی‌های پرطرفدار</div>
+            <div class="suggestion-item">
+                <i class="fas fa-blender"></i>
+                <span>لوازم آشپزخانه</span>
+            </div>
+            <div class="suggestion-item">
+                <i class="fas fa-vacuum"></i>
+                <span>لوازم نظافتی</span>
+            </div>
+            <div class="suggestion-item">
+                <i class="fas fa-tv"></i>
+                <span>لوازم الکترونیکی</span>
+            </div>
+            <div class="suggestion-item">
+                <i class="fas fa-couch"></i>
+                <span>مبلمان و دکوراسیون</span>
+            </div>
+            
+            <div class="search-category">پرفروش‌ترین‌ها</div>
+            <div class="suggestion-item">
+                <i class="fas fa-fire"></i>
+                <span>یخچال ساید بای ساید</span>
+            </div>
+            <div class="suggestion-item">
+                <i class="fas fa-fire"></i>
+                <span>ماشین لباسشویی 8 کیلویی</span>
+            </div>
+            <div class="suggestion-item">
+                <i class="fas fa-fire"></i>
+                <span>جاروبرقی رباتیک</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="fw-bold">چرا ما را انتخاب کنید؟</h2>
+                <p class="text-muted">مزایای خرید از فروشگاه ما</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="feature-box animated">
+                    <div class="feature-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h5>ارسال سریع و رایگان</h5>
+                    <p>ارسال رایگان برای خریدهای بالای 500 هزار تومان</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-box animated">
+                    <div class="feature-icon">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <h5>گارانتی معتبر</h5>
+                    <p>گارانتی 24 ماهه برای تمامی محصولات</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-box animated">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h5>پشتیبانی 24/7</h5>
+                    <p>پشتیبانی آنلاین در تمام ساعات شبانه روز</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Category Filter -->
+<div class="container px-4 px-lg-5 mt-5">
+    <div class="category-filter">
+        <h4 class="text-center mb-4">دسته‌بندی محصولات</h4>
+        <div class="row text-center">
+            <div class="col-6 col-md-3 mb-4">
+                <a href="{% url 'category' 'لوازم آشپزخانه' %}" class="text-decoration-none text-dark">
+                    <div class="p-3 border rounded-3 hover-shadow">
+                        <i class="fas fa-blender fs-1 mb-2"></i>
+                        <h6>لوازم آشپزخانه</h6>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3 mb-4">
+                <a href="{% url 'category' 'لوازم نظافتی' %}" class="text-decoration-none text-dark">
+                    <div class="p-3 border rounded-3 hover-shadow">
+                        <i class="fas fa-vacuum fs-1 mb-2"></i>
+                        <h6>لوازم نظافتی</h6>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3 mb-4">
+                <a href="{% url 'category' 'لوازم برقی' %}" class="text-decoration-none text-dark">
+                    <div class="p-3 border rounded-3 hover-shadow">
+                        <i class="fas fa-plug fs-1 mb-2"></i>
+                        <h6>لوازم برقی</h6>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3 mb-4">
+                <a href="{% url 'category' 'دکوراسیون خانه' %}" class="text-decoration-none text-dark">
+                    <div class="p-3 border rounded-3 hover-shadow">
+                        <i class="fas fa-couch fs-1 mb-2"></i>
+                        <h6>دکوراسیون خانه</h6>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Section-->
+<section class="py-5" id="products">
+    <div class="container px-4 px-lg-5 mt-5">
+        <div class="row">
+            <div class="col-12 mb-5">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="fw-bolder">محصولات پرفروش</h2>
+                    <a href="#" class="btn btn-outline-primary">مشاهده همه <i class="fas fa-arrow-left me-1"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
+            {% for item in products %}
+            <div class="col mb-5 product-card animated">
+                <div class="card h-100">
+                    {% if item.is_sale %}
+                    <div class="product-badge sale-badge">تخفیف ویژه</div>
+                    {% else %}
+                    <div class="product-badge new-badge">جدید</div>
+                    {% endif %}
+                    
+                    <!-- Product image-->
+                    <img class="card-img-top" src="{{ item.image.url }}" alt="{{ item.name }}" />
+                    
+                    <!-- Product details-->
+                    <div class="card-body p-4">
+                        <div class="text-center">
+                            <!-- Product name-->
+                            <h5 class="fw-bolder mb-2">{{ item.name }}</h5>
+                            
+                            <!-- Product reviews-->
+                            <div class="rating-stars mb-3">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= item.star %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <small class="text-muted ms-2">({{ item.star }})</small>
+                            </div>
+                            
+                            <!-- Product price-->
+                            <div class="price-container">
+                                {% if item.is_sale %}
+                                <div class="original-price">
+                                    <strike>{{ item.price | intcomma }} تومان</strike>
+                                </div>
+                                <div class="sale-price">
+                                    {{ item.sale_price | intcomma }} تومان
+                                </div>
+                                {% else %}
+                                <div class="sale-price">
+                                    {{ item.price | intcomma }} تومان
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Product actions-->
+                    <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                        <div class="text-center">
+                            <a class="btn btn-outline-dark mt-auto" href="{% url 'product' item.id %}">
+                                <i class="fas fa-eye me-1"></i> مشاهده جزئیات
+                            </a><br>
+                            <a class="btn btn-primary mt-auto ms-2" href="{% url 'product' item.id %}">
+                                <i class="fas fa-cart-plus me-1"></i> افزودن به سبد
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script>
+// اسلایدر هیرو
+document.addEventListener('DOMContentLoaded', function() {
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.slider-dot');
+    let currentSlide = 0;
+    
+    function showSlide(n) {
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => dot.classList.remove('active'));
+        
+        currentSlide = (n + slides.length) % slides.length;
+        
+        slides[currentSlide].classList.add('active');
+        dots[currentSlide].classList.add('active');
+    }
+    
+    // تغییر خودکار اسلایدها
+    setInterval(() => {
+        showSlide(currentSlide + 1);
+    }, 5000);
+    
+    // کلیک روی دات‌ها
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+            showSlide(index);
+        });
+    });
+    
+    // انیمیشن اسکرول برای هیرو
+    window.addEventListener('scroll', function() {
+        const hero = document.querySelector('.hero-slider');
+        let scrollPosition = window.scrollY;
+        
+        if (hero) {
+            hero.style.transform = 'translateY(' + scrollPosition * 0.5 + 'px)';
+        }
+    });
+    
+    // انیمیشن برای المنت‌ها هنگام اسکرول
+    const animatedElements = document.querySelectorAll('.feature-box, .product-card, .hover-shadow');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = 1;
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+    
+    animatedElements.forEach(el => {
+        el.style.opacity = 0;
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        observer.observe(el);
+    });
+    
+    // عملکرد جستجو
+    const searchInput = document.querySelector('.search-input');
+    const searchBtn = document.querySelector('.search-btn');
+    const suggestionItems = document.querySelectorAll('.suggestion-item');
+    
+    // کلیک روی دکمه جستجو
+    searchBtn.addEventListener('click', function() {
+        performSearch(searchInput.value);
+    });
+    
+    // جستجو با Enter
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            performSearch(searchInput.value);
+        }
+    });
+    
+    // کلیک روی پیشنهادات
+    suggestionItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const searchText = this.querySelector('span').textContent;
+            searchInput.value = searchText;
+            performSearch(searchText);
+        });
+    });
+    
+    function performSearch(query) {
+        if (query.trim() !== '') {
+            // در اینجا می‌توانید منطق جستجو را پیاده‌سازی کنید
+            alert('جستجو برای: ' + query);
+            // window.location.href = '/search/?q=' + encodeURIComponent(query);
+        }
+    }
+});
+</script>
+
+{% endblock %}

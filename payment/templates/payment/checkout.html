@@ -1,0 +1,938 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+{% include 'header.html' %}
+
+<div class="checkout-container">
+    <!-- هدر صفحه -->
+    <header class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0">تکمیل فرآیند خرید</h1>
+                <a href="{% url 'cart_summary' %}" class="text-white text-decoration-none d-flex align-items-center">
+                    <i class="bi bi-arrow-right me-2"></i> بازگشت به سبد خرید
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <!-- مراحل پرداخت -->
+        <div class="checkout-steps">
+            <div class="step active">
+                <div class="step-number">1</div>
+                <div class="step-text">اطلاعات ارسال</div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-text">بررسی نهایی</div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-text">پرداخت</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- بخش فرم‌ها -->
+            <div class="col-lg-8">
+                <!-- فرم آدرس -->
+                <div class="card-style animate-in">
+                    <h4 class="section-title">آدرس ارسال</h4>
+                    
+                    {% if addresses %}
+                    <div class="mb-4">
+                        <h6 class="mb-3">آدرس‌های موجود:</h6>
+                        <div class="row">
+                            {% for address in addresses %}
+                            <div class="col-md-6 mb-3">
+                                <div class="address-card" onclick="selectAddress({{ address.id }})" id="address-{{ address.id }}">
+                                    <div class="form-check mb-0">
+                                        <input class="form-check-input" type="radio" name="address" id="addr{{ address.id }}" value="{{ address.id }}">
+                                        <label class="form-check-label w-100" for="addr{{ address.id }}">
+                                            <strong class="d-block mb-1">{{ address.full_name }}</strong>
+                                            <small class="text-muted d-block mb-1">
+                                                <i class="bi bi-geo-alt"></i> {{ address.city }}، {{ address.address1 }}
+                                                {% if address.address2 %}<br>{{ address.address2 }}{% endif %}
+                                            </small>
+                                            <small class="text-muted">
+                                                <i class="bi bi-telephone"></i> {{ address.phone }}
+                                            </small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <hr>
+                    {% endif %}
+                    
+                    <h6 class="mb-3">{% if addresses %}اضافه کردن آدرس جدید{% else %}لطفا آدرس خود را وارد کنید{% endif %}:</h6>
+                    <form id="address-form">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="full_name" class="form-label">نام کامل</label>
+                                <input type="text" class="form-control" id="full_name" name="full_name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">ایمیل</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">تلفن</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="city" class="form-label">شهر</label>
+                                <input type="text" class="form-control" id="city" name="city" required>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="address1" class="form-label">آدرس خط اول</label>
+                                <input type="text" class="form-control" id="address1" name="address1" required>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="address2" class="form-label">آدرس خط دوم (اختیاری)</label>
+                                <input type="text" class="form-control" id="address2" name="address2">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="state" class="form-label">استان</label>
+                                <input type="text" class="form-control" id="state" name="state" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="zipcode" class="form-label">کد پستی</label>
+                                <input type="text" class="form-control" id="zipcode" name="zipcode" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="country" class="form-label">کشور</label>
+                                <input type="text" class="form-control" id="country" name="country" value="ایران" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- روش پرداخت -->
+                <div class="card-style animate-in" style="animation-delay: 0.2s;">
+                    <h4 class="section-title">روش پرداخت</h4>
+                    <div class="payment-method-card selected" onclick="selectPaymentMethod('online')">
+                        <div class="form-check mb-0 d-flex align-items-center">
+                            <input class="form-check-input" type="radio" name="payment_method" id="online_payment" value="online" checked>
+                            <label class="form-check-label d-flex align-items-center w-100" for="online_payment">
+                                <i class="bi bi-credit-card"></i>
+                                <span>پرداخت آنلاین (کارت بانکی)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="payment-method-card" onclick="selectPaymentMethod('cash')">
+                        <div class="form-check mb-0 d-flex align-items-center">
+                            <input class="form-check-input" type="radio" name="payment_method" id="cash_payment" value="cash">
+                            <label class="form-check-label d-flex align-items-center w-100" for="cash_payment">
+                                <i class="bi bi-cash"></i>
+                                <span>پرداخت در محل (پس از دریافت)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- خلاصه سفارش -->
+            <div class="col-lg-4">
+                <div class="card-style sticky-summary animate-in" style="animation-delay: 0.4s;">
+                    <h4 class="section-title">خلاصه سفارش</h4>
+                    
+                    {% for item in cart_items %}
+                    <div class="summary-item">
+                        <div class="d-flex align-items-center flex-grow-1">
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-img me-3">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0">{{ item.product.name }}</h6>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <div>
+                                        <span class="product-price">{{ item.product.price|intcomma }} تومان</span>
+                                        <span class="product-quantity">× {{ item.quantity }}</span>
+                                    </div>
+                                    <div class="product-total">{{ item.get_cost|intcomma }} تومان</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>جمع کل:</span>
+                        <span>{{ total_amount|intcomma }} تومان</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>هزینه ارسال:</span>
+                        <span class="text-success">رایگان</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>تخفیف:</span>
+                        <span class="text-success">۰ تومان</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>مبلغ قابل پرداخت:</strong>
+                        <strong class="total-amount">{{ total_amount|intcomma }} تومان</strong>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary w-100 py-3" onclick="proceedToCheckout()">
+                        <i class="bi bi-lock-fill me-2"></i> ادامه و پرداخت
+                    </button>
+                    
+                    <div class="security-badge">
+                        <i class="bi bi-shield-check"></i>
+                        <small class="text-muted">
+                            اطلاعات شما نزد ما امن است و مطابق با قوانین حریم خصوصی محافظت می‌شود.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- لودینگ -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- اعلان شناور -->
+    <div class="floating-notification" id="floatingNotification">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span id="notificationText">عملیات با موفقیت انجام شد</span>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary: #4e54c8;
+        --primary-light: #6a6fd6;
+        --primary-dark: #3f43a5;
+        --primary-gradient: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%);
+        --secondary: #6c757d;
+        --success: #198754;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --border-radius: 16px;
+        --box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    
+    .checkout-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        font-family: 'Vazirmatn', sans-serif;
+        color: #333;
+        line-height: 1.6;
+        min-height: 100vh;
+    }
+    
+    .header {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 1.5rem 0;
+        border-radius: 0 0 40px 40px;
+        margin-bottom: 2.5rem;
+        box-shadow: var(--box-shadow);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .header::before {
+        content: '';
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        width: 150px;
+        height: 150px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+    
+    .header::after {
+        content: '';
+        position: absolute;
+        bottom: -30px;
+        left: -30px;
+        width: 120px;
+        height: 120px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+    
+    .checkout-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 50px;
+        position: relative;
+        padding: 0 25px;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .checkout-steps::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(to right, var(--primary) 0%, var(--primary) 33%, #e9ecef 33%, #e9ecef 100%);
+        z-index: 1;
+        border-radius: 2px;
+    }
+    
+    .step {
+        text-align: center;
+        flex: 1;
+        padding: 0 10px;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .step.active .step-number {
+        background: var(--primary-gradient);
+        color: white;
+        transform: scale(1.15);
+        box-shadow: 0 0 0 6px rgba(78, 84, 200, 0.25);
+    }
+    
+    .step.completed .step-number {
+        background-color: var(--success);
+        color: white;
+        box-shadow: 0 0 0 6px rgba(25, 135, 84, 0.2);
+    }
+    
+    .step.completed .step-number::before {
+        content: '\F26E';
+        font-family: 'bootstrap-icons';
+    }
+    
+    .step-number {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-weight: bold;
+        transition: var(--transition);
+        position: relative;
+        font-size: 1.1rem;
+    }
+    
+    .step-text {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--secondary);
+        transition: var(--transition);
+    }
+    
+    .step.active .step-text {
+        color: var(--primary);
+        font-weight: 700;
+    }
+    
+    .card-style {
+        background-color: white;
+        border-radius: var(--border-radius);
+        padding: 30px;
+        box-shadow: var(--box-shadow);
+        border: none;
+        margin-bottom: 30px;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .card-style::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--primary-gradient);
+        opacity: 0;
+        transition: var(--transition);
+    }
+    
+    .card-style:hover {
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+        transform: translateY(-5px);
+    }
+    
+    .card-style:hover::before {
+        opacity: 1;
+    }
+    
+    .section-title {
+        position: relative;
+        padding-bottom: 18px;
+        margin-bottom: 30px;
+        font-weight: 700;
+        color: var(--primary);
+        font-size: 1.4rem;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 60px;
+        height: 4px;
+        background: var(--primary-gradient);
+        border-radius: 4px;
+    }
+    
+    .address-card {
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 18px;
+        cursor: pointer;
+        transition: var(--transition);
+        position: relative;
+    }
+    
+    .address-card:hover {
+        border-color: var(--primary-light);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(78, 84, 200, 0.1);
+    }
+    
+    .address-card.selected {
+        border-color: var(--primary);
+        background: linear-gradient(to right, #f8f9ff 0%, #f0f7ff 100%);
+        box-shadow: 0 10px 25px rgba(78, 84, 200, 0.15);
+    }
+    
+    .address-card.selected::before {
+        content: '';
+        position: absolute;
+        top: -1px;
+        right: -1px;
+        width: 20px;
+        height: 20px;
+        background: var(--primary);
+        border-bottom-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+    
+    .address-card.selected::after {
+        content: '\F633';
+        font-family: 'bootstrap-icons';
+        position: absolute;
+        top: 0;
+        right: 0;
+        color: white;
+        font-size: 10px;
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 10px;
+        padding: 14px 18px;
+        border: 1px solid #ced4da;
+        transition: var(--transition);
+        font-size: 0.95rem;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.3rem rgba(78, 84, 200, 0.2);
+    }
+    
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #495057;
+        font-size: 0.95rem;
+    }
+    
+    .payment-method-card {
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 18px;
+        cursor: pointer;
+        transition: var(--transition);
+        position: relative;
+    }
+    
+    .payment-method-card:hover {
+        border-color: var(--primary-light);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(78, 84, 200, 0.1);
+    }
+    
+    .payment-method-card.selected {
+        border-color: var(--primary);
+        background: linear-gradient(to right, #f8f9ff 0%, #f0f7ff 100%);
+        box-shadow: 0 10px 25px rgba(78, 84, 200, 0.15);
+    }
+    
+    .payment-method-card.selected::before {
+        content: '';
+        position: absolute;
+        top: -1px;
+        right: -1px;
+        width: 20px;
+        height: 20px;
+        background: var(--primary);
+        border-bottom-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+    
+    .payment-method-card.selected::after {
+        content: '\F633';
+        font-family: 'bootstrap-icons';
+        position: absolute;
+        top: 0;
+        right: 0;
+        color: white;
+        font-size: 10px;
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .payment-method-card .bi {
+        font-size: 1.7rem;
+        margin-left: 12px;
+        color: var(--primary);
+        transition: var(--transition);
+    }
+    
+    .payment-method-card.selected .bi {
+        color: var(--primary-dark);
+    }
+    
+    .product-img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+    }
+    
+    .product-img:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    }
+    
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        padding-bottom: 18px;
+        border-bottom: 1px dashed #e9ecef;
+        transition: var(--transition);
+    }
+    
+    .summary-item:hover {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 10px 15px;
+        margin: 0 -15px 18px;
+    }
+    
+    .total-amount {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--primary);
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .btn-primary {
+        background: var(--primary-gradient);
+        border: none;
+        border-radius: 12px;
+        padding: 18px;
+        font-weight: 700;
+        font-size: 1.15rem;
+        transition: var(--transition);
+        box-shadow: 0 8px 20px rgba(78, 84, 200, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
+        clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(78, 84, 200, 极速4);
+    }
+    
+    .btn-primary:active {
+        transform: translateY(-2px);
+    }
+    
+    .sticky-summary {
+        position: sticky;
+        top: 120px;
+        z-index: 10;
+    }
+    
+    @media (max-width: 992px) {
+        .sticky-summary {
+            position: relative;
+            top: 0;
+        }
+        
+        .checkout-steps::before {
+            top: 22px;
+        }
+        
+        .step-number {
+            width: 44px;
+            height: 44px;
+        }
+    }
+    
+    .animate-in {
+        animation: fadeInUp 0.6s ease forwards;
+        opacity: 0;
+    }
+    
+    @keyframes fadeInUp {
+        from { 
+            opacity: 0; 
+            transform: translateY(30px); 
+        }
+        to { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+    }
+    
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.95);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        display: none;
+        backdrop-filter: blur(5px);
+    }
+    
+    .spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(78, 84, 200, 0.2);
+        border-top: 5px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .floating-notification {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        background: var(--primary-gradient);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 50px;
+        box-shadow: 0 10px 25px rgba(78, 84, 200, 0.3);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        animation: slideInLeft 0.5s ease forwards;
+        display: none;
+    }
+    
+    @keyframes slideInLeft {
+        from { transform: translateX(-100px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .security-badge {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 20px;
+        border: 1px dashed #ced4da;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .security-badge i {
+        font-size: 1.5rem;
+        color: var(--success);
+        margin-left: 10px;
+    }
+    
+    .product-price {
+        font-weight: 600;
+        color: var(--primary);
+        margin-top: 5px;
+    }
+    
+    .product-quantity {
+        background-color: #f8f9fa;
+        padding: 3px 10px;
+        borderRadius: 20px;
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    
+    .product-total {
+        font-weight: 700;
+        color: var(--dark);
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // انتخاب آدرس
+    function selectAddress(addressId) {
+        // حذف انتخاب قبلی
+        document.querySelectorAll('.address-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        
+        // انتخاب آدرس جدید
+        const selectedAddress = document.getElementById(`address-${addressId}`);
+        selectedAddress.classList.add('selected');
+        
+        // علامت گذاری radio button مربوطه
+        document.getElementById(`addr${addressId}`).checked = true;
+        
+        // نمایش اعلان
+        showNotification('آدرس انتخاب شد');
+    }
+    
+    // انتخاب روش پرداخت
+    function selectPaymentMethod(method) {
+        document.querySelectorAll('.payment-method-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        
+        if (method === 'online') {
+            document.getElementById('online_payment').checked = true;
+            document.querySelector('#online_payment').closest('.payment-method-card').classList.add('selected');
+        } else {
+            document.getElementById('cash_payment').checked = true;
+            document.querySelector('#cash_payment').closest('.payment-method-card').classList.add('selected');
+        }
+        
+        // نمایش اعلان
+        showNotification('روش پرداخت انتخاب شد');
+    }
+    
+    // نمایش اعلان
+    function showNotification(message) {
+        const notification = document.getElementById('floatingNotification');
+        document.getElementById('notificationText').textContent = message;
+        notification.style.display = 'flex';
+        
+        setTimeout(() => {
+            notification.style.display = 'none';
+        }, 3000);
+    }
+    
+    // اعتبارسنجی فرم
+    function validateForm() {
+        const selectedAddress = document.querySelector('input[name="address"]:checked');
+        const fullName = document.getElementById('full_name').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        const city = document.getElementById('city').value;
+        const address1 = document.getElementById('address1').value;
+        
+        if (selectedAddress) {
+            return true;
+        }
+        
+        if (!fullName || !email || !phone || !city || !address1) {
+            showNotification('لطفاً تمامی فیلدهای ضروری را پر کنید');
+            return false;
+        }
+        
+        // اعتبارسنجی ایمیل
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            showNotification('لطفاً یک ایمیل معتبر وارد کنید');
+            return false;
+        }
+        
+        // اعتبارسنجی تلفن
+        const phoneRegex = /^09[0-9]{9}$/;
+        if (!phoneRegex.test(phone)) {
+            showNotification('لطفاً یک شماره تلفن معتبر وارد کنید (مانند: 09123456789)');
+            return false;
+        }
+        
+        return true;
+    }
+    
+    // ادامه به پرداخت
+    function proceedToCheckout() {
+        if (!validateForm()) return;
+        
+        // نمایش لودینگ
+        document.getElementById('loadingOverlay').style.display = 'flex';
+        
+        const selectedAddress = document.querySelector('input[name="address"]:checked');
+        const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+        
+        let addressId = null;
+        
+        if (selectedAddress) {
+            addressId = selectedAddress.value;
+            
+            // ارسال درخواست برای ایجاد سفارش
+            createOrder(addressId, paymentMethod);
+        } else {
+            // ذخیره آدرس جدید
+            saveNewAddress()
+                .then(newAddressId => {
+                    if (newAddressId) {
+                        createOrder(newAddressId, paymentMethod);
+                    } else {
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                        showNotification('خطا در ذخیره آدرس جدید');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    showNotification('خطا در ذخیره آدرس جدید');
+                });
+        }
+    }
+    
+    // ایجاد سفارش
+    function createOrder(addressId, paymentMethod) {
+        // ایجاد FormData برای ارسال داده‌ها
+        const formData = new FormData();
+        formData.append('address_id', addressId);
+        formData.append('payment_method', paymentMethod);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        // اگر آدرس جدید است، اضافه کردن اطلاعات آدرس به FormData
+        if (!addressId) {
+            formData.append('full_name', document.getElementById('full_name').value);
+            formData.append('email', document.getElementById('email').value);
+            formData.append('phone', document.getElementById('phone').value);
+            formData.append('address1', document.getElementById('address1').value);
+            formData.append('address2', document.getElementById('address2').value);
+            formData.append('city', document.getElementById('city').value);
+            formData.append('state', document.getElementById('state').value);
+            formData.append('zipcode', document.getElementById('zipcode').value);
+            formData.append('country', document.getElementById('country').value);
+        }
+        
+        // استفاده از URL صحیح برای ایجاد سفارش
+        fetch('{% url "payment:create_order" %}', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            
+            if (data.success) {
+                if (paymentMethod === 'online') {
+                    // هدایت به درگاه پرداخت
+                    window.location.href = `/payment/process/${data.order_id}/`;
+                } else {
+                    // پرداخت در محل - هدایت به صفحه تأیید
+                    window.location.href = `/payment/order/confirm/${data.order_id}/`;
+                }
+            } else {
+                showNotification('خطا در ایجاد سفارش: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('loadingOverlay').style.display = 'none';
+            showNotification('خطا در ارتباط با سرور');
+        });
+    }
+    
+    // ذخیره آدرس جدید
+    function saveNewAddress() {
+        return new Promise((resolve, reject) => {
+            const formData = new FormData(document.getElementById('address-form'));
+            
+            fetch('{% url "payment:save_address" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    resolve(data.address_id);
+                } else {
+                    reject(data.message);
+                }
+            })
+            .catch(error => reject(error));
+        });
+    }
+    
+    // اعمال انیمیشن‌ها پس از لود صفحه
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.animate-in').forEach((element, index) => {
+            element.style.animationDelay = `${index * 0.1}s`;
+        });
+        
+        // اضافه کردن افکت تایپ به عنوان عنوان
+        const headerTitle = document.querySelector('.header h1');
+        const originalText = headerTitle.textContent;
+        headerTitle.textContent = '';
+        
+        let i = 0;
+        const typeWriter = () => {
+            if (i < originalText.length) {
+                headerTitle.textContent += originalText.charAt(i);
+                i++;
+                setTimeout(typeWriter, 100);
+            }
+        };
+        
+        typeWriter();
+    });
+</script>
+{% endblock %}

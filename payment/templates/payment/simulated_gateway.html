@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+{% include 'header.html' %}
+
+<div class="gateway-container">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card shadow-lg border-0 rounded-3">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h3 class="mb-0"><i class="bi bi-shield-lock me-2"></i>درگاه پرداخت امن</h3>
+                    </div>
+                    <div class="card-body p-5">
+                        <!-- اطلاعات تراکنش -->
+                        <div class="transaction-info mb-4 p-3 bg-light rounded">
+                            <h5 class="text-center mb-3">اطلاعات تراکنش</h5>
+                            <div class="info-item">
+                                <span>شماره سفارش:</span>
+                                <strong>#{{ order.id }}</strong>
+                            </div>
+                            <div class="info-item">
+                                <span>مبلغ قابل پرداخت:</span>
+                                <strong class="text-primary">{{ order.total_amount|intcomma }} تومان</strong>
+                            </div>
+                            <div class="info-item">
+                                <span>شماره پیگیری:</span>
+                                <strong class="text-info">{{ ref_id }}</strong>
+                            </div>
+                        </div>
+                        
+                        <!-- فرم پرداخت -->
+                        <form method="POST" action="{% url 'payment:process_simulated_payment' order.id %}">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <h6 class="mb-3">لطفاً اطلاعات کارت بانکی را وارد کنید:</h6>
+                                
+                                <div class="mb-3">
+                                    <label for="card_number" class="form-label">شماره کارت</label>
+                                    <input type="text" class="form-control" id="card_number" name="card_number" 
+                                           placeholder="6037XXXX-XXXX-XXXX" required maxlength="16">
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="expiry_date" class="form-label">تاریخ انقضا</label>
+                                        <input type="text" class="form-control" id="expiry_date" name="expiry_date" 
+                                               placeholder="MM/YY" required maxlength="5">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="cvv2" class="form-label">CVV2</label>
+                                        <input type="text" class="form-control" id="cvv2" name="cvv2" 
+                                               placeholder="123" required maxlength="4">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">رمز دوم (اینترنتی)</label>
+                                    <input type="password" class="form-control" id="password" name="password" 
+                                           required minlength="4">
+                                </div>
+                            </div>
+                            
+                            <div class="security-notice mb-4 p-3 bg-warning bg-opacity-10 rounded">
+                                <small class="text-warning">
+                                    <i class="bi bi-shield-check me-2"></i>
+                                    این یک درگاه پرداخت شبیه‌سازی شده است. هیچ اطلاعات واقعی پرداخت نمی‌شود.
+                                </small>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success btn-lg py-3">
+                                    <i class="bi bi-check-circle me-2"></i> پرداخت
+                                </button>
+                                <a href="{% url 'payment:process_payment' order.id %}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-right me-2"></i> بازگشت
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- اطلاعات امنیتی -->
+                <div class="security-info mt-4 p-3 bg-light rounded">
+                    <h6 class="mb-3">اطلاعات امنیتی:</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                <i class="bi bi-shield-check text-success me-2"></i>
+                                SSL امن
+                            </small>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                <i class="bi bi-lock text-success me-2"></i>
+                                رمزنگاری شده
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .gateway-container {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+        font-family: 'Vazirmatn', sans-serif;
+    }
+    
+    .card {
+        border: none;
+        border-radius: 15px;
+    }
+    
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        background: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%);
+    }
+    
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px dashed #dee2e6;
+    }
+    
+    .info-item:last-child {
+        border-bottom: none;
+    }
+    
+    .form-control {
+        border-radius: 10px;
+        padding: 12px 15px;
+    }
+    
+    .form-control:focus {
+        border-color: #4e54c8;
+        box-shadow: 0 0 0 0.2rem rgba(78, 84, 200, 0.25);
+    }
+</style>
+
+<script>
+    // اعتبارسنجی شماره کارت
+    document.getElementById('card_number').addEventListener('input', function(e) {
+        this.value = this.value.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1-');
+    });
+    
+    // اعتبارسنجی تاریخ انقضا
+    document.getElementById('expiry_date').addEventListener('input', function(e) {
+        this.value = this.value.replace(/\D/g, '').replace(/(\d{2})(?=\d)/g, '$1/');
+    });
+    
+    // اعتبارسنجی CVV2
+    document.getElementById('cvv2').addEventListener('input', function(e) {
+        this.value = this.value.replace(/\D/g, '');
+    });
+</script>
+
+{% endblock %}

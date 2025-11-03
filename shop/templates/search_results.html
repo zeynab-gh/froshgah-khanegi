@@ -1,0 +1,484 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5 pt-4">
+    <div class="row">
+        
+        <!-- سایدبار فیلترها -->
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="filter-sidebar">
+                <div class="filter-header">
+                    <h5 class="fw-bold mb-0">فیلترها</h5>
+                    <a href="{% url 'product_search' %}" class="text-danger text-decoration-none small">حذف همه فیلترها</a>
+                </div>
+                
+                <form method="get" action="{% url 'product_search' %}" id="filter-form">
+                    <!-- فیلد جستجو -->
+                    <div class="mb-4">
+                        <label for="q" class="form-label fw-semibold">جستجوی محصول</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control" id="q" name="q" value="{{ query }}" placeholder="نام محصول را جستجو کنید...">
+                        </div>
+                    </div>
+
+                    <!-- فیلتر دسته‌بندی -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">دسته‌بندی</label>
+                        <div class="category-list">
+                            {% for cat in categories %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="category" id="cat-{{ cat.id }}" value="{{ cat.name }}" 
+                                    {% if selected_category == cat.name %}checked{% endif %}>
+                                <label class="form-check-label" for="cat-{{ cat.id }}">
+                                    {{ cat.name }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- فیلتر قیمت -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">محدوده قیمت (تومان)</label>
+                        <input type="range" class="form-range" id="priceRange" min="0" max="10000000" step="100000">
+                        <div class="row mt-2">
+                            <div class="col-6">
+                                <input type="number" class="form-control form-control-sm" name="min_price" value="{{ min_price }}" placeholder="حداقل" min="0">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" class="form-control form-control-sm" name="max_price" value="{{ max_price }}" placeholder="حداکثر" min="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- فیلتر امتیاز -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">امتیاز محصول</label>
+                        <div class="rating-filter">
+                            {% for i in "54321" %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="min_rating" id="rating-{{ i }}" value="{{ i }}">
+                                <label class="form-check-label" for="rating-{{ i }}">
+                                    {% for star in "12345" %}
+                                        {% if forloop.counter <= i|add:"0" %}
+                                        <i class="fas fa-star text-warning"></i>
+                                        {% else %}
+                                        <i class="far fa-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span class="text-muted ms-2">به بالا</span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- مرتب‌سازی -->
+                    <div class="mb-4">
+                        <label for="sort_by" class="form-label fw-semibold">مرتب‌سازی بر اساس</label>
+                        <select class="form-select" id="sort_by" name="sort_by">
+                            <option value="">پیش‌فرض</option>
+                            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>جدیدترین</option>
+                            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>قیمت (کم به زیاد)</option>
+                            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>قیمت (زیاد به کم)</option>
+                            <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>بیشترین امتیاز</option>
+                            <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>پرفروش‌ترین</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                        <i class="fas fa-filter me-2"></i>اعمال فیلترها
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- نتایج جستجو -->
+        <div class="col-lg-9 col-md-8">
+            <!-- هدر نتایج -->
+            <div class="results-header">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+                    <div>
+                        <h4 class="fw-bold mb-1">نتایج جستجو</h4>
+                        <p class="text-muted mb-0">
+                            <span id="results-count">{{ products.paginator.count }}</span> محصول یافت شد
+                            {% if query %}برای "{{ query }}"{% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="d-flex align-items-center mt-2 mt-md-0">
+                        <span class="text-muted me-2 d-none d-md-block">نمایش:</span>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-secondary active" data-view="grid">
+                                <i class="fas fa-th"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" data-view="list">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if products %}
+            <!-- حالت گرید (پیش‌فرض) -->
+            <div id="grid-view">
+                <div class="row g-4">
+                    {% for product in products %}
+                    <div class="col-xl-3 col-lg-4 col-sm-6">
+                        <div class="product-card">
+                            <div class="position-relative">
+                                <img src="{{ product.image.url }}" class="product-image" alt="{{ product.name }}">
+                                
+                                {% if product.is_sale %}
+                                <div class="badge-sale">تخفیف ویژه</div>
+                                {% endif %}
+                                
+                                <div class="product-actions">
+                                    <button class="btn btn-light btn-sm rounded-circle shadow-sm">
+                                        <i class="far fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-light text-dark">{{ product.category.name }}</span>
+                                    <div class="rating">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= product.star %}
+                                            <i class="fas fa-star text-warning small"></i>
+                                            {% else %}
+                                            <i class="far fa-star text-warning small"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                
+                                <h6 class="card-title fw-bold mb-2">{{ product.name }}</h6>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    {% if product.is_sale %}
+                                    <div>
+                                        <span class="sale-price">{{ product.sale_price|floatformat:0 }} تومان</span>
+                                        <span class="original-price">{{ product.price|floatformat:0 }}</span>
+                                    </div>
+                                    {% else %}
+                                    <span class="price-tag">{{ product.price|floatformat:0 }} تومان</span>
+                                    {% endif %}
+                                    
+                                    <button class="btn btn-add-to-cart">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="card-footer bg-transparent border-0 pt-0">
+                                <a href="#" class="btn btn-primary w-100 rounded-pill">مشاهده جزئیات</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- حالت لیست (مخفی شده) -->
+            <div id="list-view" class="d-none">
+                {% for product in products %}
+                <div class="product-list-card mb-4">
+                    <div class="row g-0">
+                        <div class="col-md-3">
+                            <img src="{{ product.image.url }}" class="img-fluid rounded-start h-100" alt="{{ product.name }}" style="object-fit: cover;">
+                        </div>
+                        <div class="col-md-9">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <span class="badge bg-light text-dark mb-2">{{ product.category.name }}</span>
+                                        <h5 class="card-title fw-bold">{{ product.name }}</h5>
+                                        
+                                        <div class="rating mb-2">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= product.star %}
+                                                <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                <i class="far fa-star text-warning"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="text-muted ms-2">({{ product.star }})</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-end">
+                                        {% if product.is_sale %}
+                                        <div>
+                                            <span class="sale-price">{{ product.sale_price|floatformat:0 }} تومان</span>
+                                            <span class="original-price d-block">{{ product.price|floatformat:0 }}</span>
+                                        </div>
+                                        {% else %}
+                                        <span class="price-tag">{{ product.price|floatformat:0 }} تومان</span>
+                                        {% endif %}
+                                        
+                                       
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="text-muted small">
+                                        <i class="far fa-clock me-1"></i>اضافه شده در {{ product.created_at|date:"Y/m/d" }}
+                                    </span>
+                                    <a href="#" class="btn btn-primary rounded-pill">مشاهده محصول</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- صفحه‌بندی -->
+            {% if products.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if products.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link"><i class="fas fa-chevron-right"></i></span>
+                    </li>
+                    {% endif %}
+
+                    {% for num in products.paginator.page_range %}
+                        {% if products.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link"><i class="fas fa-chevron-left"></i></span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <!-- حالت عدم وجود محصول -->
+            <div class="empty-state">
+                <i class="fas fa-search search-icon"></i>
+                <h4 class="text-muted">محصولی یافت نشد</h4>
+                <p class="text-muted mb-4">لطفاً فیلترهای خود را تغییر دهید یا عبارت جستجوی دیگری را امتحان کنید.</p>
+                <a href="{% url 'product_search' %}" class="btn btn-primary rounded-pill px-4">
+                    <i class="fas fa-times me-2"></i>حذف همه فیلترها
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        padding-top: 80px;
+    }
+    .filter-sidebar {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 18px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+    .filter-header {
+        border-bottom: 2px solid #f1f1f1;
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .results-header {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    .product-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        height: 100%;
+        background: white;
+    }
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+    .product-image {
+        height: 220px;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+        width: 100%;
+    }
+    .product-card:hover .product-image {
+        transform: scale(1.05);
+    }
+    .badge-sale {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-weight: 600;
+        color: white;
+        font-size: 0.8rem;
+    }
+    .price-tag {
+        font-weight: 700;
+        color: #2d2d2d;
+    }
+    .sale-price {
+        color: #ff6b6b;
+        font-weight: 800;
+    }
+    .original-price {
+        text-decoration: line-through;
+        color: #9e9e9e;
+        font-size: 0.9rem;
+    }
+    .rating i {
+        color: #ffc107;
+        font-size: 0.9rem;
+    }
+    .btn-add-to-cart {
+        background: linear-gradient(45deg, #4e54c8, #8f94fb);
+        border: none;
+        border-radius: 30px;
+        padding: 8px 15px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        color: white;
+    }
+    .btn-add-to-cart:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(78, 84, 200, 0.4);
+        color: white;
+    }
+    .form-range::-webkit-slider-thumb {
+        background: #4e54c8;
+    }
+    .form-range::-moz-range-thumb {
+        background: #4e54c8;
+    }
+    .form-check-input:checked {
+        background-color: #4e54c8;
+        border-color: #4e54c8;
+    }
+    .pagination .page-link {
+        border-radius: 10px;
+        margin: 0 5px;
+        border: none;
+        color: #5a5a5a;
+    }
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(45deg, #4e54c8, #8f94fb);
+        color: white;
+    }
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+        background: white;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    }
+    .search-icon {
+        font-size: 5rem;
+        color: #e0e0e0;
+        margin-bottom: 20px;
+    }
+    .category-list {
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    .category-list::-webkit-scrollbar {
+        width: 6px;
+    }
+    .category-list::-webkit-scrollbar-thumb {
+        background: #d1d1d1;
+        border-radius: 10px;
+    }
+    .product-list-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+    }
+    .product-list-card:hover {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // تغییر بین حالت گرید و لیست
+        const gridViewBtn = document.querySelector('[data-view="grid"]');
+        const listViewBtn = document.querySelector('[data-view="list"]');
+        const gridView = document.getElementById('grid-view');
+        const listView = document.getElementById('list-view');
+        
+        gridViewBtn.addEventListener('click', function() {
+            gridView.classList.remove('d-none');
+            listView.classList.add('d-none');
+            gridViewBtn.classList.add('active');
+            listViewBtn.classList.remove('active');
+        });
+        
+        listViewBtn.addEventListener('click', function() {
+            gridView.classList.add('d-none');
+            listView.classList.remove('d-none');
+            gridViewBtn.classList.remove('active');
+            listViewBtn.classList.add('active');
+        });
+        
+        // تغییر خودکار فیلدهای قیمت با اسلایدر
+        const priceRange = document.getElementById('priceRange');
+        const minPriceInput = document.querySelector('input[name="min_price"]');
+        const maxPriceInput = document.querySelector('input[name="max_price"]');
+        
+        if (priceRange && minPriceInput && maxPriceInput) {
+            // مقداردهی اولیه اسلایدر بر اساس مقادیر موجود
+            if (maxPriceInput.value) {
+                priceRange.value = maxPriceInput.value;
+            }
+            
+            priceRange.addEventListener('input', function() {
+                maxPriceInput.value = this.value;
+            });
+        }
+    });
+</script>
+{% endblock %}

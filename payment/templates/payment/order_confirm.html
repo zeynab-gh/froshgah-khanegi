@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+{% include 'header.html' %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تایید نهایی سفارش - فروشگاه</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vazirmatn@5.0.8/index.min.css">
+    <style>
+        :root {
+            --primary: #4e54c8;
+            --primary-light: #6a6fd6;
+            --primary-dark: #3f43a5;
+            --primary-gradient: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%);
+            --secondary: #6c757d;
+            --success: #198754;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --border-radius: 16px;
+            --box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .confirmation-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 3rem 0;
+            border-radius: 0 0 40px 40px;
+            margin-bottom: 2.5rem;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .success-icon {
+            font-size: 5rem;
+            color: var(--success);
+            margin-bottom: 1.5rem;
+            animation: bounce 1s ease infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+        
+        .card-style {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            border: none;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 18px;
+            margin-bottom: 30px;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+        
+        .order-info {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #dee2e6;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .product-img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #e9ecef;
+        }
+        
+        .total-amount {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 15px;
+            height: 100%;
+            width: 2px;
+            background: var(--primary);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding-right: 40px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- هدر صفحه -->
+    <div class="confirmation-header">
+        <div class="container">
+            <i class="bi bi-check-circle-fill success-icon"></i>
+            <h1 class="mb-3">سفارش شما با موفقیت ثبت شد!</h1>
+            <p class="lead mb-0">شماره پیگیری سفارش: <strong>#{{ order.id }}</strong></p>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        <div class="row">
+            <!-- اطلاعات سفارش -->
+            <div class="col-lg-8">
+                <div class="card-style">
+                    <h4 class="section-title">جزئیات سفارش</h4>
+                    
+                    <div class="order-info">
+                        <div class="info-item">
+                            <span>شماره سفارش:</span>
+                            <strong>#{{ order.id }}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span>تاریخ ثبت:</span>
+                            <strong>{{ order.created_at|date:"Y/m/d - H:i" }}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span>وضعیت پرداخت:</span>
+                            <strong class="text-success">پرداخت شده</strong>
+                        </div>
+                        <div class="info-item">
+                            <span>روش پرداخت:</span>
+                            <strong>
+                                {% if order.payment_method == 'online' %}
+                                    پرداخت آنلاین
+                                {% else %}
+                                    پرداخت در محل
+                                {% endif %}
+                            </strong>
+                        </div>
+                    </div>
+                    
+                    <h5 class="mb-4">محصولات سفارش:</h5>
+                    {% for item in order.items.all %}
+                    <div class="summary-item">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-img me-3">
+                            <div>
+                                <h6 class="mb-0">{{ item.product.name }}</h6>
+                                <small class="text-muted">تعداد: {{ item.quantity }}</small>
+                            </div>
+                        </div>
+                        <div class="fw-medium">{{ item.price|intcomma }} تومان</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- خلاصه پرداخت -->
+            <div class="col-lg-4">
+                <div class="card-style">
+                    <h4 class="section-title">خلاصه پرداخت</h4>
+                    
+                    <div class="order-info">
+                        <div class="info-item">
+                            <span>جمع کل:</span>
+                            <span>{{ order.total_amount|intcomma }} تومان</span>
+                        </div>
+                        <div class="info-item">
+                            <span>هزینه ارسال:</span>
+                            <span class="text-success">رایگان</span>
+                        </div>
+                        <div class="info-item">
+                            <span>تخفیف:</span>
+                            <span class="text-success">۰ تومان</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>مبلغ قابل پرداخت:</strong>
+                            <strong class="total-amount">{{ order.total_amount|intcomma }} تومان</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="{% url 'home' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-house me-2"></i> بازگشت به صفحه اصلی
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+{% endblock %}

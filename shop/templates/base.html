@@ -1,0 +1,243 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="فروشگاه تخصصی لوازم خانگی با بهترین قیمت و کیفیت" />
+        <meta name="author" content="" />
+        <title>دنیای لوازم خانگی | فروشگاه تخصصی</title>
+        <!-- Favicon-->
+        <link rel="icon" type="image/x-icon" href="{% static 'assets/favicon.ico' %}" />
+        <!-- Bootstrap icons-->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+        <!-- Font Awesome -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <!-- Core theme CSS (includes Bootstrap)-->
+        <link href="{% static 'css/styles.css' %}" rel="stylesheet" />
+        <style>
+            :root {
+                --primary-color: #2c3e50;
+                --secondary-color: #e74c3c;
+                --accent-color: #3498db;
+                --light-bg: #f8f9fa;
+            }
+            
+            body {
+                font-family: 'Vazir', 'Tanha', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background-color: #f9f9f9;
+            }
+            
+            .navbar {
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            }
+            
+            .navbar-brand {
+                font-weight: 700;
+                color: var(--primary-color) !important;
+            }
+            
+            .hero-section {
+                background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80');
+                background-size: cover;
+                background-position: center;
+                padding: 6rem 0;
+            }
+            
+            .card {
+                transition: all 0.3s ease;
+                border: none;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+            
+            .card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+            }
+            
+            .card-img-top {
+                height: 220px;
+                object-fit: cover;
+                transition: transform 0.5s ease;
+            }
+            
+            .card:hover .card-img-top {
+                transform: scale(1.05);
+            }
+            
+            .product-badge {
+                position: absolute;
+                top: 15px;
+                left: 15px;
+                z-index: 2;
+                font-size: 0.8rem;
+                padding: 5px 12px;
+                border-radius: 20px;
+            }
+            
+            .sale-badge {
+                background: linear-gradient(45deg, #e74c3c, #c0392b);
+            }
+            
+            .new-badge {
+                background: linear-gradient(45deg, #3498db, #2980b9);
+            }
+            
+            .price-container {
+                background-color: var(--light-bg);
+                border-radius: 8px;
+                padding: 10px;
+                margin: 10px 0;
+            }
+            
+            .original-price {
+                color: #888;
+                font-size: 0.9rem;
+            }
+            
+            .sale-price {
+                color: var(--secondary-color);
+                font-weight: 700;
+                font-size: 1.2rem;
+            }
+            
+            .rating-stars {
+                color: #f39c12;
+                margin: 10px 0;
+            }
+            
+            .btn-primary {
+                background: linear-gradient(45deg, var(--primary-color), #34495e);
+                border: none;
+                border-radius: 8px;
+                padding: 10px 20px;
+                transition: all 0.3s ease;
+            }
+            
+            .btn-primary:hover {
+                background: linear-gradient(45deg, #34495e, var(--primary-color));
+                transform: translateY(-2px);
+            }
+            
+            .btn-outline-dark {
+                border-radius: 8px;
+                transition: all 0.3s ease;
+            }
+            
+            .btn-outline-dark:hover {
+                background-color: var(--primary-color);
+                transform: translateY(-2px);
+            }
+            
+            .category-filter {
+                background-color: white;
+                padding: 20px;
+                border-radius: 12px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+                margin-bottom: 30px;
+            }
+            
+            .footer {
+                background: linear-gradient(45deg, #2c3e50, #34495e);
+                color: white;
+                padding: 40px 0;
+            }
+            
+            .social-icons a {
+                color: white;
+                font-size: 1.5rem;
+                margin: 0 10px;
+                transition: all 0.3s ease;
+            }
+            
+            .social-icons a:hover {
+                color: #f39c12;
+                transform: translateY(-3px);
+            }
+            
+            /* Animation for new items */
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            
+            .product-card {
+                animation: fadeIn 0.6s ease forwards;
+            }
+            
+            .product-card:nth-child(1) { animation-delay: 0.1s; }
+            .product-card:nth-child(2) { animation-delay: 0.2s; }
+            .product-card:nth-child(3) { animation-delay: 0.3s; }
+            .product-card:nth-child(4) { animation-delay: 0.4s; }
+            .product-card:nth-child(5) { animation-delay: 0.5s; }
+            .product-card:nth-child(6) { animation-delay: 0.6s; }
+            .product-card:nth-child(7) { animation-delay: 0.7s; }
+            .product-card:nth-child(8) { animation-delay: 0.8s; }
+            
+            /* Responsive adjustments */
+            @media (max-width: 768px) {
+                .hero-section {
+                    padding: 4rem 0;
+                }
+                
+                .display-4 {
+                    font-size: 2.2rem;
+                }
+            }
+        </style>
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    </head>
+    <body>
+        {% include 'navbar.html' %}
+        {% block content %}
+         
+        {% if messages %}
+              {% for message in messages %}
+                      <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                           {{ message }}
+                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                       </div>
+              {% endfor %}
+        {% endif %}
+
+
+        {% endblock %}
+
+        <!-- Navigation-->
+        
+
+        <!-- Header-->
+       
+
+        <!-- Category Filter -->
+       
+
+        <!-- Products Section-->
+        
+        <!-- Features Section -->
+        <section class="py-5 bg-light">
+            <div class="container px-4 px-lg-5">
+                <div class="row gx-4 gx-lg-5">
+                    <div class="col-lg-4 col-md-6 text-center mb-5">
+                        <div class="mt-5">
+                            <div class="mb-3"><i class="bi bi-truck fs-1 text-primary"></i></div>
+                            <h3 class="h4 mb-2">ارسال سریع و رایگان</h3>
+                            <p class="text-muted mb-0">ارسال رایگان برای خریدهای بالای ۲۰۰ هزار تومان</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 text-center mb-5">
+                        <div class="mt-5">
+                            <div class="mb-3"><i class="bi bi-shield-check fs-1 text-primary"></i></div>
+                            <h3 class="h4 mb-2">گارانتی معتبر</h3>
+                            <p class="text-muted mb-0">گارانتی ۱۸ ماهه برای تمامی محصولات</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 text-center mb-5">
+                        <div class="mt-5">
+                            <div class="mb-3"><i class="bi bi-headset fs-1 text-primary"></i></div>
+                            <h3 class="h4 mb-2">پشتیبانی ۲۴ ساعته</h3>
+                            <p class="text-muted mb-0">پشتیبانی آنلاین در ۷ روز هفته</p>
+                        

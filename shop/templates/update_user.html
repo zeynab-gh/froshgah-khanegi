@@ -1,0 +1,520 @@
+
+
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ویرایش پروفایل | حساب کاربری</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4e54c8;
+            --primary-dark: #3f42b5;
+            --secondary-color: #8f94fb;
+            --accent-color: #ff6b6b;
+            --dark-color: #2c2c54;
+            --light-color: #f7f7f7;
+            --gradient: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --card-radius: 20px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            font-family: Vazirmatn, sans-serif;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.6;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            width: 100%;
+            max-width: 950px;
+            transition: var(--transition);
+        }
+
+        .profile-card:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .profile-header {
+            background: var(--gradient);
+            padding: 30px;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: rotate(25deg);
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            margin: 0 auto 15px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            color: var(--primary-color);
+            position: relative;
+            z-index: 2;
+            transition: var(--transition);
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .profile-header h2 {
+            position: relative;
+            z-index: 2;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .profile-header p {
+            position: relative;
+            z-index: 2;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        .profile-body {
+            padding: 35px;
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            padding: 16px 28px;
+            font-weight: 600;
+            color: #64748b;
+            border-radius: 10px 10px 0 0;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-tabs .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            right: 0;
+            width: 0;
+            height: 3px;
+            background: var(--gradient);
+            transition: var(--transition);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            background: transparent;
+        }
+
+        .nav-tabs .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--primary-dark);
+            background: rgba(78, 84, 200, 0.05);
+        }
+
+        .alert {
+            border: none;
+            border-radius: 14px;
+            padding: 16px 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+
+        .alert i {
+            font-size: 1.3rem;
+            margin-left: 10px;
+        }
+
+        .alert-success {
+            background-color: #f0fff4;
+            color: #38a169;
+            border-right: 4px solid #38a169;
+        }
+
+        .alert-danger {
+            background-color: #fff5f5;
+            color: #e53e3e;
+            border-right: 4px solid #e53e3e;
+        }
+
+        .form-floating {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 18px 20px;
+            border: 2px solid #e2e8f0;
+            transition: var(--transition);
+            background: #f8fafc;
+            height: auto;
+            font-size: 1rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(78, 84, 200, 0.15);
+            background: #fff;
+        }
+
+        .form-floating label {
+            padding: 0.9rem 1.3rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .form-floating > .form-control:focus ~ label,
+        .form-floating > .form-control:not(:placeholder-shown) ~ label,
+        .form-floating > .form-select:focus ~ label,
+        .form-floating > .form-select:not(:placeholder-shown) ~ label {
+            transform: scale(0.85) translateY(-1rem) translateX(0.15rem);
+            background: white;
+            padding: 0 0.6rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .btn {
+            border-radius: 12px;
+            padding: 14px 30px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            border: none;
+            box-shadow: 0 5px 15px rgba(78, 84, 200, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(78, 84, 200, 0.4);
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary-color));
+        }
+
+        .btn-outline-secondary {
+            border: 2px solid #e2e8f0;
+            color: #64748b;
+        }
+
+        .btn-outline-secondary:hover {
+            background-color: #f8f9fa;
+            border-color: #cbd5e0;
+            transform: translateY(-3px);
+            color: #4a5568;
+        }
+
+        .action-buttons {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 25px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 992px) {
+            .profile-body {
+                padding: 25px;
+            }
+            
+            .nav-tabs .nav-link {
+                padding: 14px 20px;
+                font-size: 0.95rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .profile-card {
+                border-radius: 16px;
+            }
+            
+            .profile-header {
+                padding: 25px 20px;
+            }
+            
+            .profile-body {
+                padding: 20px;
+            }
+            
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 40px;
+            }
+            
+            .nav-tabs .nav-link {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-bottom: 12px;
+            }
+            
+            .action-buttons .d-flex {
+                flex-direction: column;
+            }
+            
+            .action-buttons .me-3 {
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .profile-header h2 {
+                font-size: 1.5rem;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                border-bottom: none;
+            }
+            
+            .nav-tabs .nav-link {
+                border-radius: 10px;
+                margin-bottom: 8px;
+                text-align: center;
+            }
+            
+            .nav-tabs .nav-link::after {
+                display: none;
+            }
+            
+            .form-control, .form-select {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <h2 class="mb-2">ویرایش پروفایل</h2>
+            <p class="mb-0">اطلاعات شخصی و تماس خود را به روزرسانی کنید</p>
+        </div>
+        
+        <div class="profile-body">
+            <!-- تب های ناوبری -->
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal" type="button" role="tab" aria-controls="personal" aria-selected="true">
+                        <i class="fas fa-user-circle me-2"></i>اطلاعات شخصی
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">
+                        <i class="fas fa-address-book me-2"></i>اطلاعات تماس
+                    </button>
+                </li>
+            </ul>
+            
+            <!-- نمایش پیام‌ها -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show" role="alert">
+                        <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %} me-2"></i>
+                        <div>{{ message }}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="tab-content" id="myTabContent">
+                    <!-- تب اطلاعات شخصی -->
+                    <div class="tab-pane fade show active" id="personal" role="tabpanel" aria-labelledby="personal-tab">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ user_form.first_name }}
+                                    <label for="{{ user_form.first_name.id_for_label }}">{{ user_form.first_name.label }}</label>
+                                    {% if user_form.first_name.errors %}
+                                        <div class="text-danger small mt-1">{{ user_form.first_name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ user_form.last_name }}
+                                    <label for="{{ user_form.last_name.id_for_label }}">{{ user_form.last_name.label }}</label>
+                                    {% if user_form.last_name.errors %}
+                                        <div class="text-danger small mt-1">{{ user_form.last_name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating">
+                            {{ user_form.email }}
+                            <label for="{{ user_form.email.id_for_label }}">{{ user_form.email.label }}</label>
+                            {% if user_form.email.errors %}
+                                <div class="text-danger small mt-1">{{ user_form.email.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- تب اطلاعات تماس -->
+                    <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
+                        <div class="form-floating">
+                            {{ profile_form.phone }}
+                            <label for="{{ profile_form.phone.id_for_label }}">{{ profile_form.phone.label }}</label>
+                            {% if profile_form.phone.errors %}
+                                <div class="text-danger small mt-1">{{ profile_form.phone.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-floating">
+                            {{ profile_form.address1 }}
+                            <label for="{{ profile_form.address1.id_for_label }}">{{ profile_form.address1.label }}</label>
+                            {% if profile_form.address1.errors %}
+                                <div class="text-danger small mt-1">{{ profile_form.address1.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-floating">
+                            {{ profile_form.address2 }}
+                            <label for="{{ profile_form.address2.id_for_label }}">{{ profile_form.address2.label }}</label>
+                            {% if profile_form.address2.errors %}
+                                <div class="text-danger small mt-1">{{ profile_form.address2.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ profile_form.city }}
+                                    <label for="{{ profile_form.city.id_for_label }}">{{ profile_form.city.label }}</label>
+                                    {% if profile_form.city.errors %}
+                                        <div class="text-danger small mt-1">{{ profile_form.city.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ profile_form.state }}
+                                    <label for="{{ profile_form.state.id_for_label }}">{{ profile_form.state.label }}</label>
+                                    {% if profile_form.state.errors %}
+                                        <div class="text-danger small mt-1">{{ profile_form.state.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ profile_form.zipcode }}
+                                    <label for="{{ profile_form.zipcode.id_for_label }}">{{ profile_form.zipcode.label }}</label>
+                                    {% if profile_form.zipcode.errors %}
+                                        <div class="text-danger small mt-1">{{ profile_form.zipcode.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ profile_form.country }}
+                                    <label for="{{ profile_form.country.id_for_label }}">{{ profile_form.country.label }}</label>
+                                    {% if profile_form.country.errors %}
+                                        <div class="text-danger small mt-1">{{ profile_form.country.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end action-buttons">
+                    <a href="{% url 'update_info' %}" class="btn btn-outline-secondary me-3">
+                        <i class="fas fa-arrow-right me-2"></i>بازگشت
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>ذخیره تغییرات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // فعال کردن تب ها
+        const triggerTabList = document.querySelectorAll('#myTab button')
+        triggerTabList.forEach(triggerEl => {
+            new bootstrap.Tab(triggerEl)
+        })
+
+        // افزودن استایل به فیلدهای فرم
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.classList.add('form-control');
+                
+                // افزودن placeholder خالی برای کارکرد صحیح floating labels
+                if (input.tagName !== 'SELECT' && !input.getAttribute('placeholder')) {
+                    input.setAttribute('placeholder', ' ');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

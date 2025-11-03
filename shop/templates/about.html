@@ -1,0 +1,529 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="درباره دنیای لوازم خانگی - فروشگاه تخصصی با بهترین قیمت و کیفیت" />
+    <meta name="author" content="" />
+    <title>درباره ما | دنیای لوازم خانگی</title>
+    <!-- Favicon-->
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/favicon.ico' %}" />
+    <!-- Bootstrap icons-->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Core theme CSS (includes Bootstrap)-->
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet" />
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #e74c3c;
+            --accent-color: #3498db;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Vazir', 'Tanha', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            line-height: 1.8;
+        }
+        
+        .about-hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 8rem 0;
+            color: white;
+            text-align: center;
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(45deg, var(--secondary-color), var(--accent-color));
+            margin: 15px auto;
+            border-radius: 2px;
+        }
+        
+        .about-content {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 40px;
+            margin-top: -80px;
+            position: relative;
+        }
+        
+        .mission-vision {
+            background-color: var(--light-bg);
+            padding: 80px 0;
+        }
+        
+        .value-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .value-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .value-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, var(--primary-color), #34495e);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 30px;
+        }
+        
+        .team-section {
+            padding: 80px 0;
+        }
+        
+        .team-member {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .team-img {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            border: 5px solid white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .team-member:hover .team-img {
+            transform: scale(1.05);
+        }
+        
+        .stats-section {
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            color: white;
+            padding: 80px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #e74c3c, #f39c12);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 40px 0;
+        }
+        
+        .timeline:before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--secondary-color), var(--accent-color));
+            transform: translateX(-50%);
+        }
+        
+        .timeline-item {
+            width: 50%;
+            padding: 20px 40px;
+            position: relative;
+            animation: fadeIn 1s ease forwards;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            left: 0;
+            text-align: left;
+        }
+        
+        .timeline-item:nth-child(even) {
+            left: 50%;
+            text-align: right;
+        }
+        
+        .timeline-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .timeline-content:after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--secondary-color);
+            top: 30px;
+            border-radius: 50%;
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-content:after {
+            right: -40px;
+        }
+        
+        .timeline-item:nth-child(even) .timeline-content:after {
+            left: -40px;
+        }
+        
+        .timeline-year {
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .timeline:before {
+                left: 30px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            
+            .timeline-item:nth-child(even) {
+                left: 0;
+            }
+            
+            .timeline-content:after {
+                left: -40px !important;
+                right: auto !important;
+            }
+            
+            .about-hero {
+                padding: 5rem 0;
+            }
+            
+            .about-content {
+                padding: 25px;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animated-item {
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+        
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+        .delay-4 { animation-delay: 0.8s; }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <!-- Hero Section -->
+    <section class="about-hero">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="display-4 fw-bold mb-4">درباره دنیای لوازم خانگی</h1>
+                    <p class="lead">از سال ۱۳۸۵، همراهی مطمئن برای خانه‌های ایرانی</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Content -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-10 mx-auto">
+                    <div class="about-content">
+                        <h2 class="section-title text-center">داستان ما</h2>
+                        <p class="lead text-center mb-5">ما با عشق به خانه‌های زیبا و زندگی راحت شروع کردیم و حالا به یکی از معتبرترین فروشگاه‌های لوازم خانگی تبدیل شده‌ایم.</p>
+                        
+                        <div class="row mb-5">
+                            <div class="col-lg-6">
+                                <p>فروشگاه دنیای لوازم خانگی در سال ۱۳۸۵ با هدف ارائه بهترین محصولات خانگی با قیمت مناسب تأسیس شد. ما بر این باوریم که خانه فضایی است که باید با محصولاتی باکیفیت، زیبا و کاربردی تجهیز شود تا زندگی راحت‌تر و لذت‌بخش‌تری را برای ساکنینش به ارمغان آورد.</p>
+                                <p>طی این سال‌ها، با تکیه بر اصول مشتری‌مداری و ارائه محصولات باکیفیت از برندهای معتبر جهانی، توانسته‌ایم اعتماد هزاران خانواده ایرانی را جلب کنیم.</p>
+                            </div>
+                            <div class="col-lg-6">
+                                <img src="https://images.unsplash.com/photo-1556906781-2f0520405b71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" alt="دنیای لوازم خانگی" class="img-fluid rounded shadow">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission & Vision -->
+    <section class="mission-vision">
+        <div class="container">
+            <h2 class="section-title text-center">ماموریت و چشم‌انداز ما</h2>
+            
+            <div class="row mt-5">
+                <div class="col-md-6 mb-4 animated-item">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="bi bi-bullseye"></i>
+                        </div>
+                        <h3>ماموریت ما</h3>
+                        <p>ارائه باکیفیت‌ترین لوازم خانگی با قیمت‌های مناسب و خدمات پس از فروش معتبر به مشتریان، به گونه‌ای که خریدی مطمئن و رضایت‌بخش را تجربه کنند.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4 animated-item delay-1">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="bi bi-eye"></i>
+                        </div>
+                        <h3>چشم‌انداز ما</h3>
+                        <p>تبدیل شدن به برند پیشرو در صنعت لوازم خانگی در سطح منطقه با توسعه شبکه فروش و ارائه محصولات نوآورانه و دوستدار محیط زیست.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4 animated-item delay-2">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="bi bi-heart"></i>
+                        </div>
+                        <h3>ارزش‌های ما</h3>
+                        <p>صداقت، کیفیت، نوآوری و مسئولیت‌پذیری اجتماعی از اصلی‌ترین ارزش‌های ما در تمامی تعاملات با مشتریان و جامعه هستند.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4 animated-item delay-3">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="bi bi-award"></i>
+                        </div>
+                        <h3>تعهدات ما</h3>
+                        <p>تضمین کیفیت محصولات، پشتیبانی همه‌جانبه از مشتریان، ارائه گارانتی معتبر و حفظ محیط زیست با عرضه محصولات سبز.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 col-6 stat-item">
+                    <div class="stat-number" data-count="16">0</div>
+                    <div class="stat-title">سال تجربه</div>
+                </div>
+                <div class="col-md-3 col-6 stat-item">
+                    <div class="stat-number" data-count="75000">0</div>
+                    <div class="stat-title">مشتری راضی</div>
+                </div>
+                <div class="col-md-3 col-6 stat-item">
+                    <div class="stat-number" data-count="250">0</div>
+                    <div class="stat-title">محصول متنوع</div>
+                </div>
+                <div class="col-md-3 col-6 stat-item">
+                    <div class="stat-number" data-count="15">0</div>
+                    <div class="stat-title">برند معتبر</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="section-title text-center">مسیر رشد ما</h2>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">۱۳۸۵</div>
+                        <h3>تأسیس فروشگاه</h3>
+                        <p>شروع فعالیت با یک فروشگاه کوچک در تهران و ارائه محدوده کوچکی از محصولات</p>
+                    </div>
+                </div>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-content"></div>
+                        <div class="timeline-year">۱۳۸۹</div>
+                        <h3>افزایش محبوبیت</h3>
+                        <p>کسب رضایت بیش از ۱۰۰۰۰ مشتری و گسترش مجموعه محصولات</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">۱۳۹۲</div>
+                        <h4>راه‌اندازی فروشگاه آنلاین</h4>
+                        <p>عرضه محصولات به صورت آنلاین و ارائه خدمات به سراسر کشور</p>
+                    </div>
+                </div>
+                
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-content"></div>
+                        <div class="timeline-year">۱۳۹۶</div>
+                        <h4>گسترش شعبات</h4>
+                        <p>افتتاح ۵ شعبه جدید در شهرهای بزرگ و توسعه شبکه توزیع</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">۱۴۰۰</div>
+                        <h4>همکاری با برندهای بین‌المللی</h4>
+                        <p>انعقاد قرارداد با برندهای مطرح اروپایی و آسیایی برای عرضه محصولات انحصاری</p>
+                    </div>
+                </div>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-year">۱۴۰۲</div>
+                        <h4>فروشگاه آنلاین پیشرفته</h4>
+                        <p>طراحی و راه‌اندازی پلتفرم جدید با امکانات خرید پیشرفته و تجربه کاربری بهبودیافته</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="team-section bg-light">
+        <div class="container">
+            <h2 class="section-title text-center">تیم مدیریت</h2>
+            <p class="lead text-center mb-5">با افرادی متخصص و متعهد که همگی برای ارائه بهترین خدمات متعهد هستند</p>
+            
+            <div class="row">
+                <div class="col-lg-3 col-md-6 team-member animated-item">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" alt="مدیرعامل" class="team-img">
+                    <h4>محمد رضایی</h4>
+                    <p class="text-muted">مدیرعامل و بنیان‌گذار</p>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 team-member animated-item delay-1">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=776&q=80" alt="مدیر فروش" class="team-img">
+                    <h4>فاطمه محمدی</h4>
+                    <p class="text-muted">مدیر فروش و بازاریابی</p>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 team-member animated-item delay-2">
+                    <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" alt="مدیر فنی" class="team-img">
+                    <h4>علی حسینی</h4>
+                    <p class="text-muted">مدیر فنی و پشتیبانی</p>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 team-member animated-item delay-3">
+                    <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=761&q=80" alt="مدیر مالی" class="team-img">
+                    <h4>زهرا کریمی</h4>
+                    <p class="text-muted">مدیر مالی و اداری</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer py-4">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-4 text-lg-start text-center">
+                    <div class="mb-3">
+                        <img src="{% static 'assets/logo-white.png' %}" alt="دنیای لوازم خانگی" height="40">
+                    </div>
+                    <p class="mb-2">تهران، خیابان ولیعصر، پلاک ۱۲۳۴</p>
+                    <p class="mb-2">تلفن: ۰۲۱-۱۲۳۴۵۶۷۸</p>
+                    <p class="mb-4">ایمیل: info@home-appliance-world.ir</p>
+                </div>
+                <div class="col-lg-4 my-3 my-lg-0 text-center">
+                    <div class="social-icons">
+                        <a href="#!"><i class="fab fa-instagram"></i></a>
+                        <a href="#!"><i class="fab fa-telegram"></i></a>
+                        <a href="#!"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#!"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end text-center">
+                    <p>تمام حقوق برای دنیای لوازم خانگی محفوظ است © ۱۴۰۲</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap core JS-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core theme JS-->
+    <script src="{% static 'js/scripts.js' %}"></script>
+    <script>
+        // Animated counter for stats
+        document.addEventListener('DOMContentLoaded', function() {
+            const counters = document.querySelectorAll('.stat-number');
+            const speed = 200;
+            
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-count');
+                const count = +counter.innerText;
+                const increment = Math.ceil(target / speed);
+                
+                let current = 0;
+                
+                const updateCount = () => {
+                    if (current < target) {
+                        current += increment;
+                        counter.innerText = current.toLocaleString();
+                        setTimeout(updateCount, 1);
+                    } else {
+                        counter.innerText = target.toLocaleString();
+                    }
+                };
+                
+                // Start counting when element is in viewport
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            updateCount();
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                });
+                
+                observer.observe(counter);
+            });
+        });
+    </script>
+</body>
+</html>

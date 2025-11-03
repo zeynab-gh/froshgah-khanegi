@@ -1,0 +1,754 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+
+{% include 'header.html' %}
+
+<style>
+:root {
+    --primary: #2c3e50;
+    --secondary: #e74c3c;
+    --accent: #3498db;
+    --light: #ecf0f1;
+    --dark: #2c3e50;
+    --success: #27ae60;
+    --warning: #f39c12;
+    --info: #2980b9;
+    --transition: all 0.3s ease;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --radius: 12px;
+}
+
+/* استایل کلی صفحه */
+body {
+    overflow-x: hidden;
+    font-family: 'Vazir', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    direction: rtl;
+    background-color: #f8f9fa;
+}
+
+.search-page-header {
+    background: linear-gradient(135deg, rgba(44, 62, 80, 0.9) 0%, rgba(52, 152, 219, 0.8) 100%);
+    padding: 80px 0 40px;
+    color: white;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.search-page-header h1 {
+    font-weight: 800;
+    margin-bottom: 20px;
+    font-size: 2.5rem;
+}
+
+.search-page-header p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+/* بخش فیلترها و جستجو */
+.search-filters-container {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.search-main-box {
+    position: relative;
+    background: white;
+    border-radius: 50px;
+    padding: 5px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: var(--transition);
+    border: 2px solid transparent;
+    margin-bottom: 20px;
+}
+
+.search-main-box:focus-within {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    border-color: var(--accent);
+}
+
+.search-main-input {
+    width: 100%;
+    padding: 15px 60px 15px 20px;
+    border: none;
+    background: transparent;
+    font-size: 1.1rem;
+    color: var(--dark);
+    outline: none;
+    border-radius: 50px;
+}
+
+.search-main-input::placeholder {
+    color: #95a5a6;
+    font-weight: 500;
+}
+
+.search-main-btn {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    transform: translateY(-50%);
+    background: var(--accent);
+    border: none;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-main-btn:hover {
+    background: var(--primary);
+    transform: translateY(-50%) scale(1.05);
+}
+
+/* فیلترها */
+.filter-section {
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.filter-section:last-child {
+    border-bottom: none;
+}
+
+.filter-title {
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+.filter-title i {
+    transition: var(--transition);
+}
+
+.filter-content {
+    margin-top: 15px;
+}
+
+.price-range {
+    margin-top: 15px;
+}
+
+.price-inputs {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.price-inputs input {
+    flex: 1;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.filter-checkbox {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    cursor: pointer;
+}
+
+.filter-checkbox input {
+    margin-left: 10px;
+}
+
+.filter-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.filter-tag {
+    padding: 8px 15px;
+    background: var(--light);
+    border-radius: 50px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.filter-tag:hover, .filter-tag.active {
+    background: var(--accent);
+    color: white;
+}
+
+/* نتایج جستجو */
+.search-results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.search-results-count {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.search-sort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-sort select {
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+}
+
+/* محصولات */
+.product-card {
+    transition: var(--transition);
+    margin-bottom: 30px;
+}
+
+.product-card:hover {
+    transform: translateY(-10px);
+}
+
+.product-card .card {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: none;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    transition: var(--transition);
+    height: 100%;
+}
+
+.product-card:hover .card {
+    box-shadow: var(--shadow);
+}
+
+.product-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    z-index: 2;
+}
+
+.sale-badge {
+    background: var(--secondary);
+    color: white;
+}
+
+.new-badge {
+    background: var(--success);
+    color: white;
+}
+
+.card-img-top {
+    height: 220px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.product-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.card-body h5 {
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 10px;
+    min-height: 48px;
+}
+
+.rating-stars {
+    color: #f39c12;
+    margin-bottom: 15px;
+}
+
+.price-container {
+    margin: 15px 0;
+}
+
+.original-price {
+    color: #95a5a6;
+    font-size: 0.9rem;
+}
+
+.sale-price {
+    color: var(--secondary);
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.card-footer {
+    background: transparent !important;
+    padding: 0 1.5rem 1.5rem !important;
+}
+
+.card-footer .btn {
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-outline-dark {
+    border: 2px solid;
+}
+
+.btn-outline-dark:hover {
+    background: var(--dark);
+    border-color: var(--dark);
+    color: white;
+}
+
+.btn-primary {
+    background: var(--primary);
+    border: 2px solid var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+/* صفحه‌بندی */
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 50px;
+}
+
+.pagination .page-item {
+    margin: 0 5px;
+}
+
+.pagination .page-link {
+    border-radius: 8px;
+    padding: 10px 18px;
+    border: 1px solid #ddd;
+    color: var(--dark);
+    transition: var(--transition);
+}
+
+.pagination .page-link:hover {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+/* وضعیت عدم وجود نتیجه */
+.no-results {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.no-results i {
+    font-size: 4rem;
+    color: #ddd;
+    margin-bottom: 20px;
+}
+
+.no-results h3 {
+    color: var(--dark);
+    margin-bottom: 15px;
+}
+
+.no-results p {
+    color: #7f8c8d;
+    margin-bottom: 25px;
+}
+
+/* رسپانسیو */
+@media (max-width: 992px) {
+    .search-filters-container {
+        margin-bottom: 20px;
+    }
+    
+    .search-results-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 768px) {
+    .search-page-header {
+        padding: 60px 0 30px;
+    }
+    
+    .search-page-header h1 {
+        font-size: 2rem;
+    }
+    
+    .search-main-input {
+        padding: 12px 50px 12px 15px;
+        font-size: 1rem;
+    }
+    
+    .search-main-btn {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .price-inputs {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+/* انیمیشن‌ها */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animated {
+    animation: fadeIn 0.6s ease forwards;
+}
+
+.filter-section.collapsed .filter-content {
+    display: none;
+}
+
+.filter-section.collapsed .filter-title i {
+    transform: rotate(180deg);
+}
+</style>
+
+<div class="search-page-header">
+    <div class="container">
+        <h1>جستجوی پیشرفته محصولات</h1>
+        <p>محصول مورد نظر خود را با استفاده از فیلترهای پیشرفته پیدا کنید</p>
+    </div>
+</div>
+
+<div class="container">
+    <form method="get" action="{% url 'search' %}">
+        <div class="row">
+            <!-- سایدبار فیلترها -->
+            <div class="col-lg-3">
+                <div class="search-filters-container">
+                    <div class="filter-section">
+                        <div class="filter-title">
+                            <span>دسته‌بندی</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="filter-content">
+                            {% for cat in categories %}
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="cat{{ forloop.counter }}" 
+                                       name="category" value="{{ cat.name }}"
+                                       {% if cat.name == selected_category %}checked{% endif %}>
+                                <label for="cat{{ forloop.counter }}">{{ cat.name }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <div class="filter-title">
+                            <span>محدوده قیمت (تومان)</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="filter-content">
+                            <div class="price-range">
+                                <input type="range" class="form-range" min="0" max="10000000" step="100000" 
+                                       id="priceRange" name="price_range" value="{{ max_price|default:'10000000' }}">
+                            </div>
+                            <div class="price-inputs">
+                                <input type="number" id="minPrice" name="min_price" placeholder="حداقل" 
+                                       value="{{ min_price|default:'0' }}">
+                                <input type="number" id="maxPrice" name="max_price" placeholder="حداکثر" 
+                                       value="{{ max_price|default:'10000000' }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <div class="filter-title">
+                            <span>برندها</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="filter-content">
+                            {% for brand in brands %}
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="brand{{ forloop.counter }}" 
+                                       name="brand" value="{{ brand.name }}"
+                                       {% if brand.name == selected_brand %}checked{% endif %}>
+                                <label for="brand{{ forloop.counter }}">{{ brand.name }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <div class="filter-title">
+                            <span>ویژگی‌ها</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="filter-content">
+                            <div class="filter-tags">
+                                <div class="filter-tag {% if 'پرفروش' in request.GET.tag %}active{% endif %}" data-tag="پرفروش">پرفروش</div>
+                                <div class="filter-tag {% if 'تخفیف‌دار' in request.GET.tag %}active{% endif %}" data-tag="تخفیف‌دار">تخفیف‌دار</div>
+                                <div class="filter-tag {% if 'جدید' in request.GET.tag %}active{% endif %}" data-tag="جدید">جدید</div>
+                                <div class="filter-tag {% if 'محبوب' in request.GET.tag %}active{% endif %}" data-tag="محبوب">محبوب</div>
+                                <div class="filter-tag {% if 'گارانتی دار' in request.GET.tag %}active{% endif %}" data-tag="گارانتی دار">گارانتی دار</div>
+                                <input type="hidden" name="tag" id="selectedTag" value="{{ selected_tag }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 mt-3">اعمال فیلترها</button>
+                    <a href="{% url 'search' %}" class="btn btn-outline-dark w-100 mt-2">پاک کردن همه</a>
+                </div>
+            </div>
+            
+            <!-- نتایج جستجو -->
+            <div class="col-lg-9">
+                <div class="search-main-box">
+                    <input type="text" class="search-main-input" name="q" placeholder="چه محصولی دنبال می‌گردید؟..." value="{{ query }}">
+                    <button type="submit" class="search-main-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                
+                <div class="search-results-header">
+                    <div class="search-results-count">{{ results_count }} نتیجه برای "{{ query }}"</div>
+                    <div class="search-sort">
+                        <span>مرتب‌سازی بر اساس:</span>
+                        <select name="sort_by" onchange="this.form.submit()">
+                            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>جدیدترین</option>
+                            <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>پربازدیدترین</option>
+                            <option value="cheapest" {% if sort_by == 'cheapest' %}selected{% endif %}>ارزان‌ترین</option>
+                            <option value="expensive" {% if sort_by == 'expensive' %}selected{% endif %}>گران‌ترین</option>
+                            <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>بالاترین امتیاز</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    {% if products %}
+                        {% for item in products %}
+                        <div class="col-md-6 col-xl-4 mb-4 product-card animated">
+                            <div class="card h-100">
+                                {% if item.is_sale %}
+                                <div class="product-badge sale-badge">تخفیف ویژه</div>
+                                {% else %}
+                                <div class="product-badge new-badge">جدید</div>
+                                {% endif %}
+                                
+                                <!-- Product image-->
+                                <img class="card-img-top" src="{{ item.image.url }}" alt="{{ item.name }}" />
+                                
+                                <!-- Product details-->
+                                <div class="card-body p-4">
+                                    <div class="text-center">
+                                        <!-- Product name-->
+                                        <h5 class="fw-bolder mb-2">{{ item.name }}</h5>
+                                        
+                                        <!-- Product reviews-->
+                                        <div class="rating-stars mb-3">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= item.star %}
+                                                    <i class="bi bi-star-fill"></i>
+                                                {% else %}
+                                                    <i class="bi bi-star"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <small class="text-muted ms-2">({{ item.star }})</small>
+                                        </div>
+                                        
+                                        <!-- Product price-->
+                                        <div class="price-container">
+                                            {% if item.is_sale %}
+                                            <div class="original-price">
+                                                <strike>{{ item.price | intcomma }} تومان</strike>
+                                            </div>
+                                            <div class="sale-price">
+                                                {{ item.sale_price | intcomma }} تومان
+                                            </div>
+                                            {% else %}
+                                            <div class="sale-price">
+                                                {{ item.price | intcomma }} تومان
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Product actions-->
+                                <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                                    <div class="text-center">
+                                        <a class="btn btn-outline-dark mt-auto" href="{% url 'product' item.id %}">
+                                            <i class="bi bi-eye me-1"></i> مشاهده جزئیات
+                                        </a>
+                                        <a class="btn btn-primary mt-auto ms-2" href="{% url 'product' item.id %}">
+                                            <i class="bi bi-cart-plus me-1"></i> افزودن به سبد
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12">
+                            <div class="no-results">
+                                <i class="fas fa-search"></i>
+                                <h3>نتیجه‌ای یافت نشد</h3>
+                                <p>متأسفیم، هیچ محصولی مطابق با جستجوی شما یافت نشد.</p>
+                                <a href="{% url 'home' %}" class="btn btn-primary">بازگشت به صفحه اصلی</a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- صفحه‌بندی -->
+                {% if products.has_other_pages %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        {% if products.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ products.previous_page_number }}{{ query_string }}" tabindex="-1">قبلی</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">قبلی</a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for i in products.paginator.page_range %}
+                            {% if products.number == i %}
+                            <li class="page-item active"><a class="page-link" href="#">{{ i }}</a></li>
+                            {% else %}
+                            <li class="page-item"><a class="page-link" href="?page={{ i }}{{ query_string }}">{{ i }}</a></li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if products.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ products.next_page_number }}{{ query_string }}">بعدی</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" aria-disabled="true">بعدی</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // عملکرد فیلترها
+    const filterTitles = document.querySelectorAll('.filter-title');
+    
+    filterTitles.forEach(title => {
+        title.addEventListener('click', function() {
+            const filterSection = this.parentElement;
+            filterSection.classList.toggle('collapsed');
+        });
+    });
+    
+    // عملکرد تگ‌های فیلتر
+    const filterTags = document.querySelectorAll('.filter-tag');
+    const selectedTagInput = document.getElementById('selectedTag');
+    
+    filterTags.forEach(tag => {
+        tag.addEventListener('click', function() {
+            this.classList.toggle('active');
+            const tagValue = this.getAttribute('data-tag');
+            selectedTagInput.value = tagValue;
+            document.forms[0].submit();
+        });
+    });
+    
+    // عملکرد range قیمت
+    const priceRange = document.getElementById('priceRange');
+    const minPriceInput = document.getElementById('minPrice');
+    const maxPriceInput = document.getElementById('maxPrice');
+    
+    if (priceRange && minPriceInput && maxPriceInput) {
+        // مقداردهی اولیه
+        priceRange.value = maxPriceInput.value;
+        
+        priceRange.addEventListener('input', function() {
+            maxPriceInput.value = this.value;
+        });
+        
+        minPriceInput.addEventListener('change', function() {
+            if (parseInt(this.value) > parseInt(maxPriceInput.value)) {
+                this.value = maxPriceInput.value;
+            }
+        });
+        
+        maxPriceInput.addEventListener('change', function() {
+            if (parseInt(this.value) < parseInt(minPriceInput.value)) {
+                this.value = minPriceInput.value;
+            }
+            priceRange.value = this.value;
+        });
+    }
+    
+    // انیمیشن برای المنت‌ها هنگام اسکرول
+    const animatedElements = document.querySelectorAll('.product-card');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = 1;
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+    
+    animatedElements.forEach(el => {
+        el.style.opacity = 0;
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        observer.observe(el);
+    });
+});
+</script>
+
+{% endblock %}

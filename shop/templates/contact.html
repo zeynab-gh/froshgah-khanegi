@@ -1,0 +1,473 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="تماس با دنیای لوازم خانگی - پشتیبانی و راهنمایی برای خرید و خدمات پس از فروش" />
+    <meta name="author" content="" />
+    <title>تماس با ما | دنیای لوازم خانگی</title>
+    <!-- Favicon-->
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/favicon.ico' %}" />
+    <!-- Bootstrap icons-->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Core theme CSS (includes Bootstrap)-->
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet" />
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #e74c3c;
+            --accent-color: #3498db;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Vazir', 'Tanha', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            line-height: 1.8;
+        }
+        
+        .contact-hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 8rem 0;
+            color: white;
+            text-align: center;
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(45deg, var(--secondary-color), var(--accent-color));
+            margin: 15px auto;
+            border-radius: 2px;
+        }
+        
+        .contact-content {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 40px;
+            margin-top: -80px;
+            position: relative;
+        }
+        
+        .contact-info {
+            background-color: var(--light-bg);
+            padding: 80px 0;
+        }
+        
+        .info-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            height: 100%;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, var(--primary-color), #34495e);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 30px;
+        }
+        
+        .contact-form-section {
+            padding: 80px 0;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--secondary-color), var(--accent-color));
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .map-section {
+            padding: 0;
+        }
+        
+        .map-container {
+            height: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .faq-section {
+            padding: 80px 0;
+            background-color: var(--light-bg);
+        }
+        
+        .accordion-button {
+            background-color: white;
+            border-radius: 10px !important;
+            padding: 15px 20px;
+            font-weight: 600;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .accordion-button:not(.collapsed) {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .accordion-body {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-link {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), #34495e);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .social-link:hover {
+            transform: translateY(-5px);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .contact-hero {
+                padding: 5rem 0;
+            }
+            
+            .contact-content {
+                padding: 25px;
+            }
+            
+            .map-container {
+                height: 300px;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animated-item {
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+        
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+        .delay-4 { animation-delay: 0.8s; }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <!-- Hero Section -->
+    <section class="contact-hero">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="display-4 fw-bold mb-4">تماس با دنیای لوازم خانگی</h1>
+                    <p class="lead">همیشه در کنار شما هستیم تا بهترین انتخاب را داشته باشید</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Content -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-10 mx-auto">
+                    <div class="contact-content">
+                        <h2 class="section-title text-center">با ما در ارتباط باشید</h2>
+                        <p class="lead text-center mb-5">تیم پشتیبانی ما آماده پاسخگویی به سوالات و دریافت پیشنهادات شماست</p>
+                        
+                        <div class="row mb-5">
+                            <div class="col-lg-6">
+                                <p>ما در دنیای لوازم خانگی به ارتباط با مشتریان خود اهمیت ویژه‌ای می‌دهیم. نظرات، پیشنهادات و انتقادات شما به ما کمک می‌کند تا خدمات بهتری ارائه دهیم. تیم پشتیبانی ما از ساعت ۸ صبح تا ۱۲ شب آماده پاسخگویی به سوالات شما هستند.</p>
+                                <p>همچنین می‌توانید از طریق فرم تماس، پیام خود را برای ما ارسال کنید و در کمترین زمان ممکن پاسخ خود را دریافت کنید.</p>
+                            </div>
+                            <div class="col-lg-6">
+                                <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=772&q=80" alt="تماس با دنیای لوازم خانگی" class="img-fluid rounded shadow">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Info -->
+    <section class="contact-info">
+        <div class="container">
+            <h2 class="section-title text-center">راه‌های ارتباطی</h2>
+            
+            <div class="row mt-5">
+                <div class="col-md-4 animated-item">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="bi bi-telephone"></i>
+                        </div>
+                        <h3>تلفن‌های تماس</h3>
+                        <p>شماره تماس: ۰۲۱-۱۲۳۴۵۶۷۸</p>
+                        <p>پشتیبانی فنی: ۰۲۱-۱۲۳۴۵۶۷۹</p>
+                        <p>فروش: ۰۲۱-۱۲۳۴۵۶۸۰</p>
+                        <p>ساعات پاسخگویی: ۸ صبح تا ۱۲ شب</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 animated-item delay-1">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                        <h3>آدرس ایمیل</h3>
+                        <p>اطلاعات عمومی: info@home-appliance-world.ir</p>
+                        <p>پشتیبانی: support@home-appliance-world.ir</p>
+                        <p>فروش: sales@home-appliance-world.ir</p>
+                        <p>همکاری: cooperation@home-appliance-world.ir</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 animated-item delay-2">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                        <h3>آدرس فروشگاه</h3>
+                        <p>تهران، خیابان ولیعصر، پلاک ۱۲۳۴</p>
+                        <p>طبقه همکف، فروشگاه دنیای لوازم خانگی</p>
+                        <p>ساعات کاری: ۹ صبح تا ۹ شب</p>
+                        <p>پنجشنبه‌ها تا ۶ بعدازظهر</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Form -->
+    <section class="contact-form-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="section-title text-center">فرم تماس با ما</h2>
+                    <p class="text-center mb-5">پیام خود را از طریق فرم زیر برای ما ارسال کنید</p>
+                    
+                    <form>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">نام و نام خانوادگی</label>
+                                <input type="text" class="form-control" id="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">آدرس ایمیل</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">موضوع</label>
+                            <input type="text" class="form-control" id="subject" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">پیام</label>
+                            <textarea class="form-control" id="message" rows="5" required></textarea>
+                        </div>
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">ارسال پیام</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section class="map-section py-5">
+        <div class="container">
+            <h2 class="section-title text-center">موقعیت ما روی نقشه</h2>
+            <div class="row mt-4">
+                <div class="col-lg-10 mx-auto">
+                    <div class="map-container">
+                        <!-- Embed Google Map -->
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3239.396384294937!2d51.38931441526248!3d35.68919738019171!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3f8e00491ff3dcd9%3A0xf0b3697c567024bc!2sTehran%2C%20Valiasr%20St%2C%20Iran!5e0!3m2!1sen!2s!4v1647002345678!5m2!1sen!2s" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+        <div class="container">
+            <h2 class="section-title text-center">سوالات متداول</h2>
+            <p class="text-center mb-5">پاسخ به پرتکرارترین سوالات شما</p>
+            
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingOne">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                    شرایط گارانتی محصولات چگونه است؟
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    تمامی محصولات ما دارای گارانتی معتبر از شرکت‌های معتبر هستند. مدت گارانتی بسته به نوع محصول از ۱ تا ۵ سال متغیر است. گارانتی شامل تعمیر و تعویض قطعات معیوب می‌شود.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingTwo">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                    آیا امکان ارسال به شهرستان وجود دارد؟
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    بله، ما به سراسر کشور ارسال داریم. هزینه ارسال بسته به مسافت و وزن محصول محاسبه می‌شود. معمولاً تحویل در شهرستان‌ها بین ۳ تا ۷ روز کاری طول می‌کشد.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingThree">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                    چگونه می‌توانم از وضعیت سفارش خود مطلع شوم؟
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    پس از ثبت سفارش، یک کد رهگیری برای شما ارسال می‌شود. می‌توانید با وارد کردن این کد در بخش "پیگیری سفارش" در سایت از وضعیت سفارش خود مطلع شوید. همچنین می‌توانید با شماره پشتیبانی تماس بگیرید.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingFour">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                    آیا امکان بازگرداندن کالا وجود دارد؟
+                                </button>
+                            </h2>
+                            <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    بله، در صورت وجود مشکل در کالا یا عدم رضایت از خرید، تا ۷ روز پس از تحویل می‌توانید کالا را بازگردانید. شرط بازگرداندن کالا، سالم بودن بسته‌بندی و عدم استفاده از محصول است.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Links -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 mx-auto text-center">
+                    <h3 class="mb-4">ما را در شبکه‌های اجتماعی دنبال کنید</h3>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-telegram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer py-4 bg-dark text-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-4 text-lg-start text-center">
+                    <div class="mb-3">
+                        <img src="{% static 'assets/logo-white.png' %}" alt="دنیای لوازم خانگی" height="40">
+                    </div>
+                    <p class="mb-2">تهران، خیابان ولیعصر، پلاک ۱۲۳۴</p>
+                    <p class="mb-2">تلفن: ۰۲۱-۱۲۳۴۵۶۷۸</p>
+                    <p class="mb-4">ایمیل: info@home-appliance-world.ir</p>
+                </div>
+                <div class="col-lg-4 my-3 my-lg-0 text-center">
+                    <div class="social-icons">
+                        <a href="#!"><i class="fab fa-instagram"></i></a>
+                        <a href="#!"><i class="fab fa-telegram"></i></a>
+                        <a href="#!"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#!"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end text-center">
+                    <p>تمام حقوق برای دنیای لوازم خانگی محفوظ است © ۱۴۰۲</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap core JS-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core theme JS-->
+    <script src="{% static 'js/scripts.js' %}"></script>
+</body>
+</html>

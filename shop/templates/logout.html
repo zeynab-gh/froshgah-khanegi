@@ -1,0 +1,19 @@
+<div class="price-container">
+                       <div class="price">
+                       <span>{{ product.sale_price|floatformat:0 }}</span>
+                       <span>تومان</span>
+                       {% if product.is_sale %}
+                           <span class="original-price">{{ product.price|floatformat:0 }} تومان</span>
+                           <span class="discount-badge">
+                               {{ product.discount_percent }}٪ تخفیف
+                           </span>
+                        
+                            {% else %}
+                            <div class="sale-price">
+                            {{ item.price | intcomma }} 
+                            </div>
+
+                        {% endif %}
+                       </div>
+                        <p>هزینه حمل و نقل: رایگان برای تهران و شهرستان‌ها</p>
+                    </div>
